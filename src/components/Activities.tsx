@@ -4,7 +4,10 @@ import { motion } from 'motion/react';
 import { Language, ActivityItem } from '../types/portfolio';
 import { ACTIVITIES_DATA } from '../data/portfolioData';
 import { Pagination } from './ui/Pagination';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
+import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
 
 interface ActivitiesProps {
   lang: Language;
@@ -35,97 +38,57 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
   return (
     <section id="activities" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6"
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="activities"
+          sectionNumber="08"
+          accent="emerald"
+          icon={<Users />}
+          kicker={pickLang(lang, 'Leadership & Extracurriculars', 'Aktivitas & Kepemimpinan', 'Liderlik ve Ders Dışı Etkinlikler')}
+          title={pickLang(
+            lang,
+            'Organizational Highlights & Community Initiatives',
+            'Kepemimpinan Organisasi & Inisiatif Komunitas',
+            'Organizasyonel Liderlik ve Topluluk Girişimleri'
+          )}
+          subtitle={pickLang(
+            lang,
+            'Beyond technical analysis, active as a national speaker, academic department head, and data mentor educating hundreds of aspiring analysts.',
+            'Di luar meja analisis teknis, aktif sebagai pembicara nasional, ketua departemen riset, dan mentor data yang membimbing ratusan pembelajar.',
+            'Teknik analizin ötesinde; ulusal konuşmacı, akademik departman başkanı ve yüzlerce genç analiste rehberlik eden veri mentoru olarak aktif görevler.'
+          )}
         >
-          <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Users className="w-4 h-4" />
-              <span>{lang === 'en' ? 'Leadership & Extracurriculars' : 'Aktivitas & Kepemimpinan'}</span>
-            </div>
-            <HashHeading
-              id="activities"
-              title={
-                lang === 'en'
-                  ? 'Organizational Highlights & Community Initiatives'
-                  : 'Kepemimpinan Organisasi & Inisiatif Komunitas'
-              }
-            />
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              {lang === 'en'
-                ? 'Beyond technical analysis, active as a national speaker, academic department head, and data mentor educating hundreds of aspiring analysts.'
-                : 'Di luar meja analisis teknis, aktif sebagai pembicara nasional, ketua departemen riset, dan mentor data yang membimbing ratusan pembelajar.'}
-            </p>
-          </div>
+          {/* Category Filter Tabs */}
+          <AnimatedTabBar
+            layoutId="activitiesTabPill"
+            tabs={[
+              { id: 'all', label: pickLang(lang, 'All Activities', 'Semua', 'Tümü') },
+              { id: 'delegation', label: pickLang(lang, 'National Delegations', 'Delegasi Nasional', 'Ulusal Temsiliyet') },
+              { id: 'leadership', label: pickLang(lang, 'Leadership', 'Kepemimpinan', 'Liderlik') },
+              { id: 'mentorship', label: pickLang(lang, 'Mentorship', 'Mentoring', 'Mentorluk') },
+              { id: 'competition', label: pickLang(lang, 'Competitions', 'Kompetisi', 'Yarışmalar') }
+            ]}
+            activeId={filterCategory}
+            onChange={(id) =>
+              handleCategoryChange(id as 'all' | 'delegation' | 'leadership' | 'mentorship' | 'competition')
+            }
+            defaultActivePillClassName="bg-emerald-600"
+          />
+        </SectionHeader>
 
-          {/* Filter Tabs Placed Directly After Description */}
-          <div className="pt-2 flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl w-fit">
-            <button
-              onClick={() => handleCategoryChange('all')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterCategory === 'all'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              {lang === 'en' ? 'All Activities' : 'Semua'}
-            </button>
-            <button
-              onClick={() => handleCategoryChange('delegation')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterCategory === 'delegation'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              {lang === 'en' ? 'National Delegations' : 'Delegasi Nasional'}
-            </button>
-            <button
-              onClick={() => handleCategoryChange('leadership')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterCategory === 'leadership'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              {lang === 'en' ? 'Leadership' : 'Kepemimpinan'}
-            </button>
-            <button
-              onClick={() => handleCategoryChange('mentorship')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterCategory === 'mentorship'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              {lang === 'en' ? 'Mentorship' : 'Mentoring'}
-            </button>
-            <button
-              onClick={() => handleCategoryChange('competition')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterCategory === 'competition'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              {lang === 'en' ? 'Competitions' : 'Kompetisi'}
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Activities Grid */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {paginatedActivities.map((act, idx) => (
+        {/* Activities Grid with Staggered Scroll Reveal */}
+        <motion.div
+          key={`${filterCategory}-${currentPage}`}
+          variants={createStaggerContainer(0.1, 0.14)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={SECTION_VIEWPORT}
+          className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
+        >
+          {paginatedActivities.map((act) => (
             <motion.div
               key={act.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.08, 0.2), ease: [0.16, 1, 0.3, 1] }}
+              variants={staggerItemVariants}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between space-y-6 shadow-md hover:shadow-xl hover:shadow-teal-500/5 group"
             >
@@ -177,7 +140,7 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Multi-page Pagination Controls */}
         <Pagination
@@ -190,7 +153,7 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
           }}
           totalItems={filteredActivities.length}
           itemsPerPage={ITEMS_PER_PAGE}
-          itemName={{ en: 'activities', id: 'aktivitas' }}
+          itemName={{ en: 'activities', id: 'aktivitas', tr: 'etkinlik' }}
           lang={lang}
         />
       </div>

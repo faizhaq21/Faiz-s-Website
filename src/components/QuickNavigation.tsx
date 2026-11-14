@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from 'react';
-import { Search, Download, Mail, ArrowUp, Compass } from 'lucide-react';
+import { Search, Download, Mail, ArrowUp, Home } from 'lucide-react';
 import { Language } from '../types/portfolio';
 import { PERSONAL_INFO } from '../data/portfolioData';
+import { PageId } from '../lib/navigation';
+import { pickLang } from '../lib/i18n';
 
 interface QuickNavigationProps {
   lang: Language;
+  currentPage?: PageId;
+  onNavigate?: (page: PageId) => void;
   onOpenSearch: () => void;
   onOpenContact: () => void;
   onOpenRecruiter?: () => void;
@@ -12,6 +16,8 @@ interface QuickNavigationProps {
 
 export const QuickNavigation: React.FC<QuickNavigationProps> = ({
   lang,
+  currentPage = 'home',
+  onNavigate,
   onOpenSearch,
   onOpenContact,
   onOpenRecruiter
@@ -20,8 +26,9 @@ export const QuickNavigation: React.FC<QuickNavigationProps> = ({
 
   useEffect(() => {
     const handleScroll = () => {
-      setVisible(window.scrollY > 300);
+      setVisible(window.scrollY > 240);
     };
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
@@ -35,28 +42,53 @@ export const QuickNavigation: React.FC<QuickNavigationProps> = ({
   return (
     <aside
       aria-label="Quick Actions"
-      className="fixed bottom-6 right-6 z-30 flex items-center gap-2 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xl shadow-black/10 dark:shadow-black/40 text-xs text-slate-700 dark:text-slate-300 transition-colors"
+      className="no-print fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-30 max-w-[calc(100vw-2rem)] flex items-center gap-1.5 sm:gap-2 p-1.5 rounded-2xl bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border border-slate-200 dark:border-slate-800 shadow-xl shadow-black/10 dark:shadow-black/40 text-xs text-slate-700 dark:text-slate-300 transition-colors"
     >
+      {/* Home Jump Button (when on sub-pages) */}
+      {onNavigate && currentPage !== 'home' && (
+        <button
+          type="button"
+          onClick={() => onNavigate('home')}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-teal-500 hover:text-slate-950 font-semibold transition-all cursor-pointer"
+          title={pickLang(lang, 'Back to Home', 'Kembali ke Beranda', 'Ana Sayfaya Dön')}
+        >
+          <Home className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+          <span className="hidden sm:inline">{pickLang(lang, 'Home', 'Beranda', 'Ana Sayfa')}</span>
+        </button>
+      )}
+
       {/* Recruiter Fast-Track Button */}
       {onOpenRecruiter && (
         <button
+          type="button"
           onClick={onOpenRecruiter}
           className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gradient-to-r from-teal-500/20 to-blue-500/20 hover:from-teal-500 hover:to-teal-400 text-teal-700 dark:text-teal-300 hover:text-slate-950 font-bold transition-all cursor-pointer border border-teal-500/30"
-          title="Open Recruiter 60-Second Snapshot (Press R)"
+          title={pickLang(
+            lang,
+            'Open Recruiter 60-Second Snapshot (Press R)',
+            'Buka Ringkasan Cepat Perekrut (Tekan R)',
+            '60 Saniyelik İşe Alım Özeti (R Tuşu)'
+          )}
         >
           <span>⚡</span>
-          <span className="hidden sm:inline">Recruiter</span>
+          <span className="hidden sm:inline">{pickLang(lang, 'Recruiter', 'Perekrut', 'İşe Alım')}</span>
         </button>
       )}
 
       {/* Quick Search */}
       <button
+        type="button"
         onClick={onOpenSearch}
         className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-teal-500 hover:text-slate-950 font-semibold transition-all cursor-pointer"
-        title="Open Spotlight Search (Ctrl+K)"
+        title={pickLang(
+          lang,
+          'Open Spotlight Search (Ctrl+K)',
+          'Buka Pencarian Cepat (Ctrl+K)',
+          'Hızlı Arama Aç (Ctrl+K)'
+        )}
       >
         <Search className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-        <span className="hidden sm:inline">{lang === 'en' ? 'Quick Find' : 'Cari'}</span>
+        <span className="hidden sm:inline">{pickLang(lang, 'Quick Find', 'Cari', 'Hızlı Ara')}</span>
       </button>
 
       {/* Direct CV Download */}
@@ -64,7 +96,7 @@ export const QuickNavigation: React.FC<QuickNavigationProps> = ({
         href={PERSONAL_INFO.cvPath}
         download="CV_Faiz_Ni_matul_Haq.pdf"
         className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 hover:text-slate-950 dark:hover:text-white transition-all"
-        title="Download Resume (CV)"
+        title={pickLang(lang, 'Download Resume (CV)', 'Unduh Resume (CV)', 'Özgeçmişi İndir (CV)')}
       >
         <Download className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
         <span className="hidden md:inline">CV</span>
@@ -72,19 +104,21 @@ export const QuickNavigation: React.FC<QuickNavigationProps> = ({
 
       {/* Contact Trigger */}
       <button
+        type="button"
         onClick={onOpenContact}
         className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-teal-500/10 hover:bg-teal-500 text-teal-700 dark:text-teal-300 hover:text-slate-950 font-semibold transition-all cursor-pointer border border-teal-500/20"
-        title="Get in touch"
+        title={pickLang(lang, 'Get in touch', 'Hubungi saya', 'İletişime geç')}
       >
         <Mail className="w-3.5 h-3.5" />
-        <span className="hidden sm:inline">{lang === 'en' ? 'Contact' : 'Kontak'}</span>
+        <span className="hidden sm:inline">{pickLang(lang, 'Contact', 'Kontak', 'İletişim')}</span>
       </button>
 
       {/* Back to top */}
       <button
+        type="button"
         onClick={scrollToTop}
         className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-all cursor-pointer"
-        title="Scroll to Top"
+        title={pickLang(lang, 'Scroll to Top', 'Kembali ke Atas', 'Yukarı Çık')}
       >
         <ArrowUp className="w-3.5 h-3.5" />
       </button>

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import QRCode from 'qrcode';
 import { QrCode, Smartphone, Copy, Check, Download, ExternalLink, Sparkles } from 'lucide-react';
 import { Language } from '../types/portfolio';
+import { pickLang } from '../lib/i18n';
 
 interface PortfolioQRProps {
   lang: Language;
@@ -17,12 +18,13 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
   const [qrDataUrl, setQrDataUrl] = useState<string>('');
   const [copied, setCopied] = useState<boolean>(false);
   const [liveUrl, setLiveUrl] = useState<string>(
-    url || 'https://ais-pre-ngqen6braqj67l5cxxxufm-477853820676.europe-west2.run.app'
+    url || (typeof window !== 'undefined' ? window.location.origin : '')
   );
 
   useEffect(() => {
-    // Dynamically resolve the live portfolio URL if available in the browser
-    const resolvedUrl = url || (typeof window !== 'undefined' ? window.location.origin : 'https://ais-pre-ngqen6braqj67l5cxxxufm-477853820676.europe-west2.run.app');
+    // Dynamically resolve the live portfolio URL from the current host (Vercel, custom domain, or localhost)
+    const resolvedUrl = url || (typeof window !== 'undefined' ? window.location.origin : '');
+    if (!resolvedUrl) return;
     setLiveUrl(resolvedUrl);
 
     // Generate high-resolution QR Code Data URL with teal accent color styling
@@ -69,17 +71,22 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
           </div>
           <div>
             <h4 className="text-base font-bold text-slate-900 dark:text-white tracking-tight">
-              {lang === 'en' ? 'Mobile Portfolio QR' : 'Kode QR Portofolio Ponsel'}
+              {pickLang(lang, 'Mobile Portfolio QR', 'Kode QR Portofolio Ponsel', 'Mobil Portfolyo QR Kodu')}
             </h4>
             <p className="text-[11px] text-slate-500 dark:text-slate-400">
-              {lang === 'en' ? 'Scan to view on your phone or tablet' : 'Pindai untuk membuka di ponsel atau tablet'}
+              {pickLang(
+                lang,
+                'Scan to view on your phone or tablet',
+                'Pindai untuk membuka di ponsel atau tablet',
+                'Telefon veya tablette açmak için tarayın'
+              )}
             </p>
           </div>
         </div>
 
         <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-teal-500/15 text-teal-700 dark:text-teal-300 border border-teal-500/30 whitespace-nowrap">
           <Smartphone className="w-3 h-3" />
-          <span>Quick Scan</span>
+          <span>{pickLang(lang, 'Quick Scan', 'Pindai Cepat', 'Hızlı Tarama')}</span>
         </span>
       </div>
 
@@ -98,10 +105,14 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
             </div>
           )}
 
-          {/* Center Monogram Emblem */}
+          {/* Center Logo Emblem */}
           <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-            <div className="w-7 h-7 rounded-lg bg-teal-500 text-slate-950 font-black text-[11px] flex items-center justify-center shadow-md border-2 border-white">
-              FN
+            <div className="w-8 h-8 rounded-lg bg-white p-0.5 flex items-center justify-center shadow-md border border-slate-200 overflow-hidden">
+              <img
+                src="/assets/aistudio/download_0f65db0a.jpg"
+                alt="Portfolio Logo"
+                className="w-full h-full object-contain"
+              />
             </div>
           </div>
         </div>
@@ -109,14 +120,20 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
         {/* Instructions & Quick Links */}
         <div className="flex-1 min-w-0 space-y-2.5 text-center sm:text-left">
           <div className="text-xs font-semibold text-slate-900 dark:text-slate-200">
-            {lang === 'en'
-              ? 'Instant Access for Hiring Managers'
-              : 'Akses Instan untuk Tim Rekrutmen'}
+            {pickLang(
+              lang,
+              'Instant Access for Hiring Managers',
+              'Akses Instan untuk Tim Rekrutmen',
+              'İşe Alım Yöneticileri İçin Anında Erişim'
+            )}
           </div>
           <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
-            {lang === 'en'
-              ? 'Point your smartphone camera at the QR code to bookmark, review credentials on the go, or share with interviewers.'
-              : 'Arahkan kamera ponsel Anda ke kode QR untuk menyimpan, meninjau kredensial secara fleksibel, atau membagikan ke pewawancara.'}
+            {pickLang(
+              lang,
+              'Point your smartphone camera at the QR code to bookmark, review credentials on the go, or share with interviewers.',
+              'Arahkan kamera ponsel Anda ke kode QR untuk menyimpan, meninjau kredensial secara fleksibel, atau membagikan ke pewawancara.',
+              'Kaydetmek, sertifikaları hareket halinde incelemek veya mülakat ekibiyle paylaşmak için akıllı telefonunuzun kamerasını QR koda doğrultun.'
+            )}
           </p>
 
           <div className="text-[11px] font-mono text-teal-600 dark:text-teal-400 truncate">
@@ -136,13 +153,13 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
             <>
               <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
               <span className="text-teal-600 dark:text-teal-400 font-bold">
-                {lang === 'en' ? 'Link Copied!' : 'Tautan Tersalin!'}
+                {pickLang(lang, 'Link Copied!', 'Tautan Tersalin!', 'Bağlantı Kopyalandı!')}
               </span>
             </>
           ) : (
             <>
               <Copy className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-              <span>{lang === 'en' ? 'Copy Live Link' : 'Salin Tautan'}</span>
+              <span>{pickLang(lang, 'Copy Live Link', 'Salin Tautan', 'Bağlantıyı Kopyala')}</span>
             </>
           )}
         </button>
@@ -152,10 +169,10 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
           onClick={handleDownloadQR}
           disabled={!qrDataUrl}
           className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-xs font-semibold transition-colors cursor-pointer"
-          title={lang === 'en' ? 'Download QR Code image (PNG)' : 'Unduh gambar Kode QR (PNG)'}
+          title={pickLang(lang, 'Download QR Code image (PNG)', 'Unduh gambar Kode QR (PNG)', 'QR Kod görselini indir (PNG)')}
         >
           <Download className="w-3.5 h-3.5 text-slate-400" />
-          <span>{lang === 'en' ? 'Save QR' : 'Simpan QR'}</span>
+          <span>{pickLang(lang, 'Save QR', 'Simpan QR', 'QR Kaydet')}</span>
         </button>
 
         <a
@@ -163,7 +180,7 @@ export const PortfolioQR: React.FC<PortfolioQRProps> = ({
           target="_blank"
           rel="noreferrer"
           className="inline-flex items-center justify-center p-2 rounded-xl border border-slate-200 dark:border-slate-800 hover:border-teal-500/60 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-teal-600 dark:hover:text-white transition-colors"
-          title={lang === 'en' ? 'Open in new tab' : 'Buka di tab baru'}
+          title={pickLang(lang, 'Open in new tab', 'Buka di tab baru', 'Yeni sekmede aç')}
         >
           <ExternalLink className="w-3.5 h-3.5" />
         </a>

@@ -117,7 +117,9 @@ app.get('/api/contact/messages', (_req, res) => {
 
 // Resume PDF Download / Streaming route
 app.get('/api/download-cv', (_req, res) => {
-  const pdfPath = path.join(__dirname, 'public', 'assets', 'aistudio', 'CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf');
+  const publicPdfPath = path.join(__dirname, 'public', 'assets', 'aistudio', 'CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf');
+  const distPdfPath = path.join(__dirname, 'dist', 'assets', 'aistudio', 'CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf');
+  const pdfPath = fs.existsSync(publicPdfPath) ? publicPdfPath : distPdfPath;
   if (fs.existsSync(pdfPath)) {
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader('Content-Disposition', 'attachment; filename="CV_-_Faiz_Ni_matul_Haq.pdf"');

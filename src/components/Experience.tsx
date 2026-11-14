@@ -4,7 +4,10 @@ import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { EXPERIENCES } from '../data/portfolioData';
 import { Pagination } from './ui/Pagination';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
+import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
 
 interface ExperienceProps {
   lang: Language;
@@ -18,10 +21,10 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
   const ITEMS_PER_PAGE = 2;
 
   const typeTabs = [
-    { id: 'all', label: lang === 'en' ? 'All Roles' : 'Semua Posisi' },
-    { id: 'industry', label: lang === 'en' ? 'Data & Industry' : 'Data & Industri' },
-    { id: 'research', label: lang === 'en' ? 'National Research' : 'Riset Nasional' },
-    { id: 'education', label: lang === 'en' ? 'Mentorship & Leadership' : 'Mentoring & Komunitas' }
+    { id: 'all', label: pickLang(lang, 'All Roles', 'Semua Posisi', 'Tüm Roller') },
+    { id: 'industry', label: pickLang(lang, 'Data & Industry', 'Data & Industri', 'Veri ve Sektör') },
+    { id: 'research', label: pickLang(lang, 'National Research', 'Riset Nasional', 'Ulusal Araştırma') },
+    { id: 'education', label: pickLang(lang, 'Mentorship & Leadership', 'Mentoring & Komunitas', 'Mentorluk ve Liderlik') }
   ];
 
   const handleTypeChange = (typeId: string) => {
@@ -60,60 +63,49 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
   return (
     <section id="experience" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6"
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="experience"
+          sectionNumber="09"
+          accent="indigo"
+          icon={<Briefcase />}
+          kicker={pickLang(lang, 'Professional Trajectory', 'Rekam Jejak Profesional', 'Profesyonel Kariyer Yolculuğu')}
+          title={pickLang(
+            lang,
+            'Hands-on Analytical & Leadership Experience',
+            'Pengalaman Analitik & Kepemimpinan Nyata',
+            'Uygulamalı Analitik ve Liderlik Deneyimi'
+          )}
+          subtitle={pickLang(
+            lang,
+            'Proven track record conducting social media crisis analytics at NoLimit Indonesia, executing national research with BRIN RI, and mentoring in Data Science at MyEduSolve.',
+            'Rekam jejak teruji dalam analisis krisis media sosial di NoLimit Indonesia, penelitian nasional bersama BRIN RI, dan pengajaran Data Science di MyEduSolve.',
+            "NoLimit Indonesia'da sosyal medya kriz analitiği, BRIN RI ile ulusal saha araştırmaları ve MyEduSolve bünyesinde Veri Bilimi mentorluğu konusunda kanıtlanmış deneyim."
+          )}
         >
-          <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Briefcase className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Professional Trajectory' : 'Rekam Jejak Profesional'}</span>
-            </div>
-            <HashHeading
-              id="experience"
-              title={
-                lang === 'en'
-                  ? 'Hands-on Analytical & Leadership Experience'
-                  : 'Pengalaman Analitik & Kepemimpinan Nyata'
-              }
-            />
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              {lang === 'en'
-                ? 'Proven track record conducting social media crisis analytics at NoLimit Indonesia, executing national research with BRIN RI, and mentoring in Data Science at MyEduSolve.'
-                : 'Rekam jejak teruji dalam analisis krisis media sosial di NoLimit Indonesia, penelitian nasional bersama BRIN RI, dan pengajaran Data Science di MyEduSolve.'}
-            </p>
-          </div>
+          {/* Experience Type Filter Tabs */}
+          <AnimatedTabBar
+            layoutId="experienceTabPill"
+            tabs={typeTabs}
+            activeId={activeType}
+            onChange={(id) => handleTypeChange(id)}
+            defaultActivePillClassName="bg-indigo-600"
+          />
+        </SectionHeader>
 
-          {/* Filter Tabs Placed Directly After Description */}
-          <div className="pt-2 flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl w-fit">
-            {typeTabs.map((tab) => (
-              <button
-                key={tab.id}
-                onClick={() => handleTypeChange(tab.id)}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  activeType === tab.id
-                    ? 'bg-teal-500 text-slate-950 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-                }`}
-              >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Experience Timeline Grid with Motion */}
-        <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
+        {/* Experience Timeline Grid with Staggered Scroll Reveal */}
+        <motion.div
+          key={`${activeType}-${currentPage}`}
+          variants={createStaggerContainer(0.1, 0.14)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={SECTION_VIEWPORT}
+          className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
+        >
           {paginatedExperiences.map((exp, idx) => (
             <motion.div
               key={`${exp.organization}-${idx}`}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.08, 0.2), ease: [0.16, 1, 0.3, 1] }}
+              variants={staggerItemVariants}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className="p-6 sm:p-7 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-colors flex flex-col justify-between space-y-5 shadow-md hover:shadow-xl hover:shadow-teal-500/5"
             >
@@ -163,7 +155,7 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Multi-page Pagination Controls */}
         <Pagination
@@ -176,7 +168,7 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
           }}
           totalItems={filteredExperiences.length}
           itemsPerPage={ITEMS_PER_PAGE}
-          itemName={{ en: 'experiences', id: 'pengalaman' }}
+          itemName={{ en: 'experiences', id: 'pengalaman', tr: 'deneyim' }}
           lang={lang}
         />
       </div>

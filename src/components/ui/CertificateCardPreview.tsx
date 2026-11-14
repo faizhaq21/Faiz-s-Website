@@ -1,6 +1,7 @@
 import React from 'react';
 import { Award, ShieldCheck, FileText, Download, ExternalLink, Eye, Sparkles, CheckCircle2 } from 'lucide-react';
 import { Language } from '../../types/portfolio';
+import { pickLang } from '../../lib/i18n';
 
 export interface CertificateCardPreviewProps {
   type: 'certification' | 'award';
@@ -40,7 +41,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
           glow: 'shadow-amber-500/10',
           ribbonBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
           sealColor: 'text-amber-400',
-          label: lang === 'en' ? 'GOLD MEDALIST' : 'PERAIH EMAS',
+          label: pickLang(lang, 'GOLD MEDALIST', 'PERAIH EMAS', 'ALTIN MADALYA'),
           icon: '🥇'
         };
       }
@@ -52,7 +53,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
           glow: 'shadow-slate-400/10',
           ribbonBg: 'bg-slate-400/20 text-slate-200 border-slate-400/40',
           sealColor: 'text-slate-300',
-          label: lang === 'en' ? 'SILVER MEDALIST' : 'PERAIH PERAK',
+          label: pickLang(lang, 'SILVER MEDALIST', 'PERAIH PERAK', 'GÜMÜŞ MADALYA'),
           icon: '🥈'
         };
       }
@@ -63,7 +64,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
         glow: 'shadow-teal-500/10',
         ribbonBg: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
         sealColor: 'text-teal-400',
-        label: lang === 'en' ? 'SPECIAL DISTINCTION' : 'PENGHARGAAN KHUSUS',
+        label: pickLang(lang, 'SPECIAL DISTINCTION', 'PENGHARGAAN KHUSUS', 'ÖZEL ÖDÜL'),
         icon: '🏅'
       };
     }
@@ -202,7 +203,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
       <div className="absolute inset-0 bg-slate-950/85 backdrop-blur-xs opacity-0 group-hover/preview:opacity-100 transition-all duration-300 z-20 flex flex-col items-center justify-center gap-2.5 p-4 text-center">
         <div className="text-xs font-semibold text-white flex items-center gap-1.5 mb-1">
           <Award className="w-4 h-4 text-teal-400" />
-          <span>{lang === 'en' ? 'Verified Document Available' : 'Dokumen Terverifikasi'}</span>
+          <span>{pickLang(lang, 'Verified Document Available', 'Dokumen Terverifikasi', 'Doğrulanmış Belge Mevcut')}</span>
         </div>
 
         <div className="flex flex-wrap items-center justify-center gap-2">
@@ -216,7 +217,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition-all shadow-md cursor-pointer hover:scale-105 active:scale-95"
             >
               <Eye className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Show Certificate' : 'Lihat Sertifikat'}</span>
+              <span>{pickLang(lang, 'Show Certificate', 'Lihat Sertifikat', 'Sertifikayı Görüntüle')}</span>
             </button>
           )}
 
@@ -225,10 +226,10 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
             download={downloadFilename}
             onClick={(e) => e.stopPropagation()}
             className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-all cursor-pointer hover:scale-105 active:scale-95"
-            title={lang === 'en' ? 'Download Certificate File' : 'Unduh Berkas Sertifikat'}
+            title={pickLang(lang, 'Download Certificate File', 'Unduh Berkas Sertifikat', 'Sertifika Dosyasını İndir')}
           >
             <Download className="w-3.5 h-3.5" />
-            <span>{lang === 'en' ? 'Download' : 'Unduh'}</span>
+            <span>{pickLang(lang, 'Download', 'Unduh', 'İndir')}</span>
           </a>
         </div>
       </div>

@@ -8,12 +8,20 @@
     --font-mono: 'JetBrains Mono', monospace;
   }
 
+  html,
   body {
     font-family: var(--font-sans);
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-display);
+  }
+
+  section[id],
+  #credentials-section {
+    scroll-margin-top: 5.5rem;
   }
 }
 
@@ -34,6 +42,72 @@
 }
 ::-webkit-scrollbar-thumb:hover {
   background: #0d9488;
+}
+
+/* Dedicated Page Skeleton Shimmer (compositor-only transform) */
+@keyframes skeleton-wave {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.skeleton-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+
+.skeleton-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.55) 50%,
+    transparent 100%
+  );
+  animation: skeleton-wave 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+.dark .skeleton-shimmer::after {
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(148, 163, 184, 0.14) 50%,
+    transparent 100%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton-shimmer::after {
+    animation: none;
+    display: none;
+  }
+
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle Light/Dark Theme Cross-Fade Transition */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 300ms;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+html.theme-transitioning,
+html.theme-transitioning *,
+html.theme-transitioning *::before,
+html.theme-transitioning *::after {
+  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
+  transition-duration: 280ms !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 /* Print Media Query: Optimizes portfolio layout for physical printing & PDF generation */
@@ -82,12 +156,20 @@
     pointer-events: none !important;
   }
 
-  /* Main layout reset */
+  /* Main layout reset & reveal any Framer Motion scroll-gated elements */
   main {
     margin: 0 !important;
     padding: 0 !important;
     width: 100% !important;
     max-width: 100% !important;
+  }
+
+  main,
+  main * {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+    transition: none !important;
   }
 
   section {
@@ -151,6 +233,224 @@
   .text-teal-400,
   .dark\:text-teal-400 {
     color: #0f766e !important;
+  }
+
+  /* ── Executive Resume Print Layout: Section Headers & Active Filter Badges ── */
+  .print-hide-decor {
+    display: none !important;
+  }
+
+  .print-section-header {
+    border: none !important;
+    border-bottom: 2px solid #0f766e !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0 0 0.6rem 0 !important;
+    margin-bottom: 0.75rem !important;
+  }
+
+  .print-section-header > div {
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  .print-section-header .print-tab-bar {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin-top: 0.35rem !important;
+    width: auto !important;
+  }
+
+  .print-section-header .print-tab-item[data-active='false'] {
+    display: none !important;
+  }
+
+  .print-section-header .print-tab-item[data-active='true'] {
+    display: inline-flex !important;
+    visibility: visible !important;
+    opacity: 1 !important;
+    width: auto !important;
+    height: auto !important;
+    padding: 0.2rem 0.55rem !important;
+    border: 1px solid #0f766e !important;
+    border-radius: 0.25rem !important;
+    background: #f0fdfa !important;
+    color: #0f766e !important;
+    font-size: 8.5pt !important;
+    font-weight: 700 !important;
+    line-height: 1.25 !important;
+  }
+
+  .print-section-header .print-tab-item[data-active='true'] > span[aria-hidden='true'] {
+    display: none !important;
+  }
+
+  /* ── Active Skills: Clean Structured Resume List ── */
+  #skills .print-skills-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin-top: 0.75rem !important;
+    border-top: 1px solid #cbd5e1 !important;
+  }
+
+  #skills .print-skills-list > .print-skill-row {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+    padding: 0.45rem 0.2rem !important;
+    margin: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #skills .print-skill-row > * {
+    margin: 0 !important;
+    padding: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  #skills .print-skill-icon {
+    width: 1rem !important;
+    height: 1rem !important;
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    color: #0f766e !important;
+  }
+
+  #skills .print-skill-name h3 {
+    font-size: 10pt !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    color: #0f172a !important;
+    margin: 0 !important;
+  }
+
+  #skills .print-skill-meta {
+    flex-shrink: 0 !important;
+    text-align: right !important;
+  }
+
+  #skills .print-skill-label,
+  #skills .print-skill-bar {
+    display: none !important;
+  }
+
+  #skills .print-skill-level {
+    font-size: 9pt !important;
+    font-weight: 600 !important;
+    color: #0f766e !important;
+    white-space: nowrap !important;
+  }
+
+  #skills .print-skill-summary {
+    border: none !important;
+    border-top: 1px dashed #cbd5e1 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    padding: 0.5rem 0 0 0 !important;
+    margin-top: 0.75rem !important;
+    font-size: 8.5pt !important;
+    color: #475569 !important;
+  }
+
+  /* ── Active Certifications: Clean Structured Resume List ── */
+  #certifications .print-certs-list {
+    display: flex !important;
+    flex-direction: column !important;
+    gap: 0 !important;
+    margin-top: 0.75rem !important;
+    border-top: 1px solid #cbd5e1 !important;
+  }
+
+  #certifications .print-cert-banner,
+  #certifications .print-cert-actions {
+    display: none !important;
+  }
+
+  #certifications .print-certs-list > .print-cert-item {
+    display: block !important;
+    padding: 0.65rem 0.2rem !important;
+    margin: 0 !important;
+    border: none !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  #certifications .print-cert-body {
+    padding: 0 !important;
+    margin: 0 !important;
+    border: none !important;
+    background: transparent !important;
+  }
+
+  #certifications .print-cert-body > * + * {
+    margin-top: 0.25rem !important;
+  }
+
+  #certifications .print-cert-header {
+    align-items: center !important;
+  }
+
+  #certifications .print-cert-thumb {
+    width: 2.25rem !important;
+    height: 2.25rem !important;
+    padding: 0.15rem !important;
+    border-radius: 0.375rem !important;
+    border: 1px solid #e2e8f0 !important;
+    background: #ffffff !important;
+  }
+
+  #certifications .print-only-id {
+    display: inline-block !important;
+    font-size: 8.5pt !important;
+    color: #475569 !important;
+    white-space: nowrap !important;
+  }
+
+  #certifications .print-cert-title {
+    font-size: 10.5pt !important;
+    font-weight: 700 !important;
+    line-height: 1.3 !important;
+    color: #0f172a !important;
+    margin-top: 0.2rem !important;
+  }
+
+  #certifications .print-cert-desc {
+    display: block !important;
+    overflow: visible !important;
+    -webkit-line-clamp: unset !important;
+    line-clamp: unset !important;
+    font-size: 9pt !important;
+    line-height: 1.4 !important;
+    color: #334155 !important;
+  }
+
+  #certifications .print-cert-skills {
+    padding-top: 0.15rem !important;
+    gap: 0.3rem !important;
+  }
+
+  #certifications .print-cert-skills > span {
+    font-size: 8pt !important;
+    padding: 0.08rem 0.4rem !important;
+    border: 1px solid #cbd5e1 !important;
+    border-radius: 0.2rem !important;
+    background: #f8fafc !important;
+    color: #1e293b !important;
   }
 }
 

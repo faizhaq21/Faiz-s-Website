@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { Mail, Phone, MapPin, Send, CheckCircle, Copy, Check, Database, ExternalLink, MessageSquare } from 'lucide-react';
+import { Mail, Send, CheckCircle, Copy, Check, Database, ExternalLink, MessageSquare } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { PERSONAL_INFO } from '../data/portfolioData';
 import { InquiriesDrawer } from './InquiriesDrawer';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
 import { PortfolioQR } from './PortfolioQR';
+import { SECTION_VIEWPORT, PREMIUM_EASE } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
+import { saveLocalInquiry } from '../lib/inquiriesStorage';
 
 interface ContactProps {
   lang: Language;
@@ -21,16 +24,21 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
   });
 
   const [loading, setLoading] = useState(false);
-  const [successResponse, setSuccessResponse] = useState<{ id: string; emailSentTo: string } | null>(null);
+  const [successResponse, setSuccessResponse] = useState<{
+    id: string;
+    emailSentTo: string;
+    mailtoHref?: string;
+    isStaticFallback?: boolean;
+  } | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [inquiriesDrawerOpen, setInquiriesDrawerOpen] = useState(false);
 
   const categories = [
-    { value: 'Data Analytics Project', label: lang === 'en' ? 'Data Analytics Project' : 'Proyek Analitik Data' },
-    { value: 'Power BI Dashboard Consulting', label: lang === 'en' ? 'Power BI Consulting' : 'Konsultasi Power BI' },
-    { value: 'Full-time / Hiring Opportunity', label: lang === 'en' ? 'Career / Hiring' : 'Peluang Karir / Rekrutmen' },
-    { value: 'Mentorship & Speaking', label: lang === 'en' ? 'Mentorship / Workshop' : 'Mentoring & Pembicara' },
+    { value: 'Data Analytics Project', label: pickLang(lang, 'Data Analytics Project', 'Proyek Analitik Data', 'Veri Analitiği Projesi') },
+    { value: 'Power BI Dashboard Consulting', label: pickLang(lang, 'Power BI Consulting', 'Konsultasi Power BI', 'Power BI Danışmanlığı') },
+    { value: 'Full-time / Hiring Opportunity', label: pickLang(lang, 'Career / Hiring', 'Peluang Karir / Rekrutmen', 'Kariyer / İşe Alım') },
+    { value: 'Mentorship & Speaking', label: pickLang(lang, 'Mentorship / Workshop', 'Mentoring & Pembicara', 'Mentorluk & Atölye') },
   ];
 
   const handleCopyEmail = () => {
@@ -39,16 +47,30 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
     setTimeout(() => setCopiedEmail(false), 2500);
   };
 
+  const buildMailtoHref = () => {
+    const subjectLine = `[${formData.category}] ${formData.subject || 'Portfolio Inquiry'} — ${formData.name}`;
+    const bodyText = `From: ${formData.name} (${formData.email})\nCategory: ${formData.category}\n\n${formData.message}`;
+    return `mailto:${PERSONAL_INFO.email}?subject=${encodeURIComponent(subjectLine)}&body=${encodeURIComponent(bodyText)}`;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) {
-      setErrorMsg(lang === 'en' ? 'Please fill in name, email, and message.' : 'Harap lengkapi nama, email, dan pesan.');
+      setErrorMsg(
+        pickLang(
+          lang,
+          'Please fill in name, email, and message.',
+          'Harap lengkapi nama, email, dan pesan.',
+          'Lütfen ad, e-posta ve mesaj alanlarını doldurun.'
+        )
+      );
       return;
     }
 
     setLoading(true);
     setErrorMsg(null);
     setSuccessResponse(null);
+    const mailtoHref = buildMailtoHref();
 
     try {
       const res = await fetch('/api/contact', {
@@ -57,24 +79,65 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
         body: JSON.stringify(formData)
       });
 
-      const data = await res.json();
-      if (res.ok && data.success) {
-        setSuccessResponse({
-          id: data.inquiry.id,
-          emailSentTo: data.inquiry.emailSentTo
-        });
-        setFormData({
-          name: '',
-          email: '',
-          subject: '',
-          category: 'Data Analytics Project',
-          message: ''
-        });
-      } else {
-        setErrorMsg(data.error || (lang === 'en' ? 'Failed to submit inquiry.' : 'Gagal mengirim pesan.'));
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (res.ok && data.success) {
+          setSuccessResponse({
+            id: data.inquiry.id,
+            emailSentTo: data.inquiry.emailSentTo,
+            mailtoHref,
+            isStaticFallback: false
+          });
+          setFormData({
+            name: '',
+            email: '',
+            subject: '',
+            category: 'Data Analytics Project',
+            message: ''
+          });
+          return;
+        }
+        if (res.status === 400) {
+          setErrorMsg(
+            data.error ||
+              pickLang(lang, 'Failed to submit inquiry.', 'Gagal mengirim pesan.', 'Mesaj gönderilemedi.')
+          );
+          return;
+        }
       }
-    } catch (err: any) {
-      setErrorMsg(lang === 'en' ? 'Network error occurred. Please try again.' : 'Terjadi gangguan jaringan.');
+
+      // Fallback for static deployments (e.g. Vercel / GitHub Pages without Express API)
+      const localInquiry = saveLocalInquiry(formData);
+      setSuccessResponse({
+        id: localInquiry.id,
+        emailSentTo: localInquiry.emailSentTo,
+        mailtoHref,
+        isStaticFallback: true
+      });
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        category: 'Data Analytics Project',
+        message: ''
+      });
+    } catch {
+      // Static host or offline fallback: persist locally and provide direct mailto dispatch
+      const localInquiry = saveLocalInquiry(formData);
+      setSuccessResponse({
+        id: localInquiry.id,
+        emailSentTo: localInquiry.emailSentTo,
+        mailtoHref,
+        isStaticFallback: true
+      });
+      setFormData({
+        name: '',
+        email: '',
+        subject: '',
+        category: 'Data Analytics Project',
+        message: ''
+      });
     } finally {
       setLoading(false);
     }
@@ -83,45 +146,40 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
   return (
     <section id="contact" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="max-w-3xl"
-        >
-          <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2">
-            {lang === 'en' ? 'Initiate Collaboration' : 'Mulai Kolaborasi'}
-          </div>
-          <HashHeading
-            id="contact"
-            title={
-              lang === 'en'
-                ? 'Connect Directly with Faiz Ni\'matul Haq'
-                : 'Hubungi Faiz Ni\'matul Haq Secara Langsung'
-            }
-          />
-          <p className="mt-3 text-base text-slate-600 dark:text-slate-300">
-            {lang === 'en'
-              ? 'Available for full-time Data Analyst roles, Power BI dashboard architecture, and freelance business intelligence consulting.'
-              : 'Terbuka untuk posisi Data Analyst penuh waktu, perancangan dashboard Power BI perusahaan, dan konsultasi business intelligence.'}
-          </p>
-        </motion.div>
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="contact"
+          sectionNumber="12"
+          accent="teal"
+          icon={<Mail />}
+          kicker={pickLang(lang, 'Initiate Collaboration', 'Mulai Kolaborasi', 'İş Birliği Başlatın')}
+          title={pickLang(
+            lang,
+            "Connect Directly with Faiz Ni'matul Haq",
+            "Hubungi Faiz Ni'matul Haq Secara Langsung",
+            "Faiz Ni'matul Haq ile Doğrudan İletişime Geçin"
+          )}
+          subtitle={pickLang(
+            lang,
+            'Available for full-time Data Analyst roles, Power BI dashboard architecture, and freelance business intelligence consulting.',
+            'Terbuka untuk posisi Data Analyst penuh waktu, perancangan dashboard Power BI perusahaan, dan konsultasi business intelligence.',
+            'Tam zamanlı Veri Analisti rolleri, kurumsal Power BI pano mimarisi ve serbest iş zekası danışmanlığı için uygun.'
+          )}
+        />
 
         {/* 2-Column Contact Grid */}
         <div className="mt-12 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           {/* Left Column: Direct Contact Info & Credly/LinkedIn */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+            viewport={SECTION_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.14, ease: PREMIUM_EASE }}
             className="lg:col-span-5 space-y-6"
           >
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 space-y-6 shadow-xl">
               <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                {lang === 'en' ? 'Contact Information' : 'Informasi Kontak'}
+                {pickLang(lang, 'Contact Information', 'Informasi Kontak', 'İletişim Bilgileri')}
               </h3>
 
               <div className="space-y-4 text-sm text-slate-600 dark:text-slate-300">
@@ -132,7 +190,9 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                       <Mail className="w-4 h-4" />
                     </div>
                     <div className="truncate">
-                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">Email</div>
+                      <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+                        {pickLang(lang, 'Email', 'Email', 'E-posta')}
+                      </div>
                       <a
                         href={`mailto:${PERSONAL_INFO.email}`}
                         className="text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-400 font-medium truncate block transition-colors"
@@ -144,7 +204,7 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   <button
                     onClick={handleCopyEmail}
                     className="p-2 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer shrink-0"
-                    title="Copy Email"
+                    title={pickLang(lang, 'Copy Email', 'Salin Email', 'E-postayı Kopyala')}
                   >
                     {copiedEmail ? (
                       <Check className="w-4 h-4 text-teal-600 dark:text-teal-400" />
@@ -152,41 +212,6 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                       <Copy className="w-4 h-4" />
                     )}
                   </button>
-                </div>
-
-                {/* Phone */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-600 dark:text-blue-400 shrink-0">
-                    <Phone className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      {lang === 'en' ? 'Phone / WhatsApp' : 'Telepon / WhatsApp'}
-                    </div>
-                    <a
-                      href={`https://wa.me/6282119097549`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-400 font-medium transition-colors"
-                    >
-                      {PERSONAL_INFO.phone}
-                    </a>
-                  </div>
-                </div>
-
-                {/* Location */}
-                <div className="p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 flex items-center gap-3">
-                  <div className="p-2.5 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-600 dark:text-emerald-400 shrink-0">
-                    <MapPin className="w-4 h-4" />
-                  </div>
-                  <div>
-                    <div className="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
-                      {lang === 'en' ? 'Primary Location' : 'Lokasi'}
-                    </div>
-                    <div className="text-slate-900 dark:text-white font-medium">
-                      {PERSONAL_INFO.location}
-                    </div>
-                  </div>
                 </div>
               </div>
 
@@ -228,9 +253,12 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                 >
                   <Database className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
                   <span>
-                    {lang === 'en'
-                      ? 'Inspect Stored Inquiries (Database)'
-                      : 'Lihat Pesan Tersimpan di Database'}
+                    {pickLang(
+                      lang,
+                      'Inspect Stored Inquiries (Database)',
+                      'Lihat Pesan Tersimpan di Database',
+                      'Kayıtlı Mesajları İncele (Veritabanı)'
+                    )}
                   </span>
                 </button>
               </div>
@@ -242,22 +270,25 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
 
           {/* Right Column: Functional Contact Form with Motion */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
+            initial={{ opacity: 0, y: 26 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: '-40px' }}
-            transition={{ duration: 0.55, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
+            viewport={SECTION_VIEWPORT}
+            transition={{ duration: 0.55, delay: 0.24, ease: PREMIUM_EASE }}
             className="lg:col-span-7"
           >
             <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 shadow-xl space-y-6">
               <div className="flex items-center justify-between">
                 <div>
                   <h3 className="text-xl font-bold text-slate-900 dark:text-white tracking-tight">
-                    {lang === 'en' ? 'Send an Inquiry' : 'Kirim Pesan'}
+                    {pickLang(lang, 'Send an Inquiry', 'Kirim Pesan', 'Mesaj Gönder')}
                   </h3>
                   <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                    {lang === 'en'
-                      ? 'Stored securely in database & immediately routes notification to Faiz.'
-                      : 'Tersimpan aman di database & notifikasi langsung dikirimkan ke email Faiz.'}
+                    {pickLang(
+                      lang,
+                      'Stored securely in database & immediately routes notification to Faiz.',
+                      'Tersimpan aman di database & notifikasi langsung dikirimkan ke email Faiz.',
+                      'Veritabanında güvenle saklanır ve Faiz\'e anında e-posta bildirimi iletilir.'
+                    )}
                   </p>
                 </div>
                 <div className="p-2.5 rounded-xl bg-teal-500/10 border border-teal-500/20 text-teal-600 dark:text-teal-400">
@@ -267,20 +298,44 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
 
               {/* Success Notification Alert */}
               {successResponse && (
-                <div className="p-4 rounded-2xl bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 space-y-1">
+                <div className="p-4 rounded-2xl bg-teal-500/10 border border-teal-500/30 text-teal-700 dark:text-teal-300 space-y-2">
                   <div className="flex items-center gap-2 font-semibold text-sm text-teal-800 dark:text-teal-200">
                     <CheckCircle className="w-4 h-4 text-teal-600 dark:text-teal-400" />
                     <span>
-                      {lang === 'en'
-                        ? 'Inquiry successfully saved to database!'
-                        : 'Pesan berhasil disimpan ke database!'}
+                      {pickLang(
+                        lang,
+                        'Inquiry saved successfully!',
+                        'Pesan berhasil disimpan!',
+                        'Mesaj başarıyla kaydedildi!'
+                      )}
                     </span>
                   </div>
                   <p className="text-xs text-teal-700/90 dark:text-teal-300/90 pl-6">
-                    {lang === 'en'
-                      ? `Dispatched email notification to ${successResponse.emailSentTo}. Reference ID: ${successResponse.id}`
-                      : `Notifikasi email diteruskan ke ${successResponse.emailSentTo}. ID Referensi: ${successResponse.id}`}
+                    {pickLang(
+                      lang,
+                      `Recipient: ${successResponse.emailSentTo} · Reference ID: ${successResponse.id}`,
+                      `Tujuan: ${successResponse.emailSentTo} · ID Referensi: ${successResponse.id}`,
+                      `Alıcı: ${successResponse.emailSentTo} · Referans No: ${successResponse.id}`
+                    )}
                   </p>
+                  {successResponse.mailtoHref && (
+                    <div className="pl-6 pt-1">
+                      <a
+                        href={successResponse.mailtoHref}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs transition-colors"
+                      >
+                        <Mail className="w-3.5 h-3.5" />
+                        <span>
+                          {pickLang(
+                            lang,
+                            'Also send directly via Email App',
+                            'Kirim langsung lewat Aplikasi Email',
+                            'E-posta Uygulamasıyla Doğrudan Gönder'
+                          )}
+                        </span>
+                      </a>
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -297,14 +352,14 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   {/* Name */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      {lang === 'en' ? 'Your Name' : 'Nama Lengkap'} *
+                      {pickLang(lang, 'Your Name', 'Nama Lengkap', 'Adınız Soyadınız')} *
                     </label>
                     <input
                       type="text"
                       required
                       value={formData.name}
                       onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                      placeholder="e.g. Alex Henderson"
+                      placeholder={pickLang(lang, 'e.g. Alex Henderson', 'misal: Alex Henderson', 'ör. Ahmet Yılmaz')}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-teal-500 transition-colors"
                     />
                   </div>
@@ -312,14 +367,14 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   {/* Email */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      {lang === 'en' ? 'Email Address' : 'Alamat Email'} *
+                      {pickLang(lang, 'Email Address', 'Alamat Email', 'E-posta Adresi')} *
                     </label>
                     <input
                       type="email"
                       required
                       value={formData.email}
                       onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                      placeholder="alex@company.com"
+                      placeholder="name@company.com"
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-teal-500 transition-colors"
                     />
                   </div>
@@ -329,7 +384,7 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   {/* Category */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      {lang === 'en' ? 'Topic / Area' : 'Kategori'}
+                      {pickLang(lang, 'Topic / Area', 'Kategori', 'Konu / Alan')}
                     </label>
                     <select
                       value={formData.category}
@@ -347,13 +402,18 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   {/* Subject */}
                   <div className="space-y-1.5">
                     <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                      {lang === 'en' ? 'Subject' : 'Subjek'}
+                      {pickLang(lang, 'Subject', 'Subjek', 'Konu Başlığı')}
                     </label>
                     <input
                       type="text"
                       value={formData.subject}
                       onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-                      placeholder={lang === 'en' ? 'e.g. Analytics Collaboration' : 'misal: Kolaborasi Analitik'}
+                      placeholder={pickLang(
+                        lang,
+                        'e.g. Analytics Collaboration',
+                        'misal: Kolaborasi Analitik',
+                        'ör. Veri Analitiği İş Birliği'
+                      )}
                       className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-teal-500 transition-colors"
                     />
                   </div>
@@ -362,18 +422,19 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                 {/* Message */}
                 <div className="space-y-1.5">
                   <label className="text-xs font-medium text-slate-700 dark:text-slate-300">
-                    {lang === 'en' ? 'Message' : 'Pesan'} *
+                    {pickLang(lang, 'Message', 'Pesan', 'Mesaj')} *
                   </label>
                   <textarea
                     rows={4}
                     required
                     value={formData.message}
                     onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-                    placeholder={
-                      lang === 'en'
-                        ? 'Describe your project requirements, data goals, or consultation topic...'
-                        : 'Jelaskan tujuan proyek, kebutuhan analitik data, atau topik diskusi...'
-                    }
+                    placeholder={pickLang(
+                      lang,
+                      'Describe your project requirements, data goals, or consultation topic...',
+                      'Jelaskan tujuan proyek, kebutuhan analitik data, atau topik diskusi...',
+                      'Proje gereksinimlerinizi, veri hedeflerinizi veya görüşmek istediğiniz pozisyonu açıklayın...'
+                    )}
                     className="w-full px-4 py-2.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-300 dark:border-slate-800 text-slate-900 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 text-sm focus:outline-none focus:border-teal-500 transition-colors resize-none"
                   />
                 </div>
@@ -387,8 +448,18 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   <Send className={`w-4 h-4 ${loading ? 'animate-bounce' : ''}`} />
                   <span>
                     {loading
-                      ? (lang === 'en' ? 'Saving to Database & Dispatching...' : 'Menyimpan ke Database...')
-                      : (lang === 'en' ? 'Submit Inquiry & Send Notification' : 'Kirim Pesan & Simpan')}
+                      ? pickLang(
+                          lang,
+                          'Saving to Database & Dispatching...',
+                          'Menyimpan ke Database...',
+                          'Veritabanına Kaydediliyor ve İletiliyor...'
+                        )
+                      : pickLang(
+                          lang,
+                          'Submit Inquiry & Send Notification',
+                          'Kirim Pesan & Simpan',
+                          'Mesajı Gönder ve Bildir'
+                        )}
                   </span>
                 </button>
               </form>

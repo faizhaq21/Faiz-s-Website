@@ -1,45 +1,44 @@
-export type Language = 'en' | 'id';
+export type Language = 'en' | 'id' | 'tr';
+
+export interface LocalizedText {
+  en: string;
+  id: string;
+  tr: string;
+}
+
+export interface LocalizedList {
+  en: string[];
+  id: string[];
+  tr: string[];
+}
+
+export type ProjectAnalyticsCategory =
+  | 'data-visualization'
+  | 'machine-learning'
+  | 'power-bi'
+  | 'spatial-iot';
 
 export interface ProjectItem {
   id: string;
-  title: {
-    en: string;
-    id: string;
-  };
-  subtitle: {
-    en: string;
-    id: string;
-  };
+  title: LocalizedText;
+  subtitle: LocalizedText;
   category: 'data-bi' | 'iot-ai' | 'marine-ar';
-  categoryLabel: {
-    en: string;
-    id: string;
-  };
+  analyticsCategories: ProjectAnalyticsCategory[];
+  categoryLabel: LocalizedText;
   awardBadge?: {
     en: string;
     id: string;
+    tr: string;
     type: 'gold' | 'silver' | 'honor';
   };
   image: string;
-  summary: {
-    en: string;
-    id: string;
-  };
-  problem: {
-    en: string;
-    id: string;
-  };
-  solution: {
-    en: string;
-    id: string;
-  };
-  impact: {
-    en: string;
-    id: string;
-  };
+  summary: LocalizedText;
+  problem: LocalizedText;
+  solution: LocalizedText;
+  impact: LocalizedText;
   tags: string[];
   metrics: {
-    label: { en: string; id: string };
+    label: LocalizedText;
     value: string;
   }[];
   externalLink?: string;
@@ -53,10 +52,7 @@ export interface CredlyBadge {
   issueDate: string;
   badgeUrl: string;
   level: string;
-  description: {
-    en: string;
-    id: string;
-  };
+  description: LocalizedText;
   skills: string[];
   featured?: boolean;
   certificateUrl?: string;
@@ -68,16 +64,10 @@ export interface AwardItem {
   id: string;
   year: string;
   medal: 'gold' | 'silver' | 'finalist' | 'honor';
-  title: {
-    en: string;
-    id: string;
-  };
+  title: LocalizedText;
   organization: string;
   location: string;
-  description: {
-    en: string;
-    id: string;
-  };
+  description: LocalizedText;
   highlightProject?: string;
   certificateUrl?: string;
   thumbnailUrl?: string;
@@ -85,25 +75,16 @@ export interface AwardItem {
 }
 
 export interface ExperienceItem {
-  role: {
-    en: string;
-    id: string;
-  };
+  role: LocalizedText;
   organization: string;
   period: string;
   location: string;
   type: string;
-  achievements: {
-    en: string[];
-    id: string[];
-  };
+  achievements: LocalizedList;
 }
 
 export interface SkillCategory {
-  title: {
-    en: string;
-    id: string;
-  };
+  title: LocalizedText;
   skills: {
     name: string;
     level: string;
@@ -113,120 +94,76 @@ export interface SkillCategory {
 
 export interface PublicationItem {
   id: string;
-  title: {
-    en: string;
-    id: string;
-  };
+  title: LocalizedText;
   journalOrVenue: string;
   year: string;
   category: 'marine-spatial' | 'health-tech' | 'social-analytics' | 'policy-sdg';
   authors: string[];
-  abstract: {
-    en: string;
-    id: string;
-  };
-  keyFindings: {
-    en: string[];
-    id: string[];
-  };
-  methodology: {
-    en: string;
-    id: string;
-  };
+  abstract: LocalizedText;
+  keyFindings: LocalizedList;
+  methodology: LocalizedText;
   citation: string;
   tags: string[];
-  awardNote?: {
-    en: string;
-    id: string;
-  };
+  awardNote?: LocalizedText;
 }
 
 export interface ReferenceItem {
   id: string;
   name: string;
-  role: {
-    en: string;
-    id: string;
-  };
+  role: LocalizedText;
   organization: string;
-  relationship: {
-    en: string;
-    id: string;
-  };
-  quote: {
-    en: string;
-    id: string;
-  };
+  relationship: LocalizedText;
+  quote: LocalizedText;
   contactEmail?: string;
   linkedinUrl?: string;
+  verified: boolean;
+  avatarInitial: string;
+  date?: string;
+  categoryLabel?: LocalizedText;
+}
+
+export interface RecommendationItem {
+  id: string;
+  name: string;
+  role: LocalizedText;
+  organization: string;
+  relationship: LocalizedText;
+  quote: LocalizedText;
+  date: string;
+  categoryLabel: LocalizedText;
+  linkedinUrl: string;
   verified: boolean;
   avatarInitial: string;
 }
 
 export interface EducationItem {
   id: string;
-  degree: {
-    en: string;
-    id: string;
-  };
-  field: {
-    en: string;
-    id: string;
-  };
+  degree: LocalizedText;
+  field: LocalizedText;
   institution: string;
   period: string;
   location: string;
   gpa?: string;
-  honors?: {
-    en: string;
-    id: string;
-  };
-  description: {
-    en: string;
-    id: string;
-  };
+  honors?: LocalizedText;
+  description: LocalizedText;
   thesis?: {
-    title: {
-      en: string;
-      id: string;
-    };
-    description: {
-      en: string;
-      id: string;
-    };
+    title: LocalizedText;
+    description: LocalizedText;
   };
-  keyHighlights: {
-    en: string[];
-    id: string[];
-  };
+  keyHighlights: LocalizedList;
   coursework?: string[];
   documentUrl?: string;
 }
 
 export interface ActivityItem {
   id: string;
-  title: {
-    en: string;
-    id: string;
-  };
-  role: {
-    en: string;
-    id: string;
-  };
+  title: LocalizedText;
+  role: LocalizedText;
   organization: string;
   period: string;
   category: 'leadership' | 'mentorship' | 'competition' | 'delegation';
-  categoryLabel: {
-    en: string;
-    id: string;
-  };
-  summary: {
-    en: string;
-    id: string;
-  };
-  impactBullets: {
-    en: string[];
-    id: string[];
-  };
+  categoryLabel: LocalizedText;
+  summary: LocalizedText;
+  impactBullets: LocalizedList;
   tags: string[];
 }

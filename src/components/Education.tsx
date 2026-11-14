@@ -3,7 +3,10 @@ import { GraduationCap, Award, BookOpen, Calendar, MapPin, CheckCircle2, FileTex
 import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { EDUCATION_DATA } from '../data/portfolioData';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
+import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { SECTION_VIEWPORT, PREMIUM_EASE } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
 
 interface EducationProps {
   lang: Language;
@@ -17,58 +20,46 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
   return (
     <section id="education" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6"
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="education"
+          sectionNumber="02"
+          accent="blue"
+          icon={<GraduationCap />}
+          kicker={pickLang(lang, 'Academic Foundation', 'Fondasi Akademik & Studi', 'Akademik Temel')}
+          title={pickLang(
+            lang,
+            'Education & Specialized Academic Programs',
+            'Pendidikan Formal & Program Akademik Unggulan',
+            'Eğitim ve Uzmanlaşmış Akademik Programlar'
+          )}
+          subtitle={pickLang(
+            lang,
+            'Rooted in quantitative marine science with a 3.94 / 4.00 GPA (Summa Cum Laude), complemented by executive business intelligence and geospatial analytics training.',
+            'Berakar pada sains kelautan kuantitatif dengan IPK 3.94 / 4.00 (Summa Cum Laude), diperkaya pelatihan eksekutif business intelligence dan analisis geospasial.',
+            '3.94 / 4.00 GNO (Summa Cum Laude) ile nicel deniz bilimleri temeline dayanan; yönetici iş zekâsı ve mekânsal analitik eğitimleriyle güçlendirilmiş akademik geçmiş.'
+          )}
         >
-          <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <GraduationCap className="w-4 h-4" />
-              <span>{lang === 'en' ? 'Academic Foundation' : 'Fondasi Akademik & Studi'}</span>
-            </div>
-            <HashHeading
-              id="education"
-              title={
-                lang === 'en'
-                  ? 'Education & Specialized Academic Programs'
-                  : 'Pendidikan Formal & Program Akademik Unggulan'
-              }
-            />
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300 leading-relaxed">
-              {lang === 'en'
-                ? 'Rooted in quantitative marine science with a 3.94 / 4.00 GPA (Summa Cum Laude), complemented by executive business intelligence and geospatial analytics training.'
-                : 'Berakar pada sains kelautan kuantitatif dengan IPK 3.94 / 4.00 (Summa Cum Laude), diperkaya pelatihan eksekutif business intelligence dan analisis geospasial.'}
-            </p>
-          </div>
-
-          {/* Institution Selector Buttons Placed Directly After Description */}
-          <div className="pt-2 flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl w-fit">
-            {EDUCATION_DATA.map((edu) => (
-              <button
-                key={edu.id}
-                onClick={() => setSelectedEduId(edu.id)}
-                className={`px-3.5 py-1.5 text-xs sm:text-sm font-semibold rounded-lg transition-all cursor-pointer ${
-                  selectedEduId === edu.id
-                    ? 'bg-teal-500 text-slate-950 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-                }`}
-              >
-                {edu.institution.split('(')[0].trim()}
-              </button>
-            ))}
-          </div>
-        </motion.div>
+          {/* Institution Selector Buttons */}
+          <AnimatedTabBar
+            layoutId="educationTabPill"
+            tabs={EDUCATION_DATA.map((edu) => ({
+              id: edu.id,
+              label: edu.institution.split('(')[0].trim()
+            }))}
+            activeId={selectedEduId}
+            onChange={(id) => setSelectedEduId(id)}
+            defaultActivePillClassName="bg-blue-600"
+          />
+        </SectionHeader>
 
         {/* Selected Education Showcase Card with Motion */}
         <motion.div
           key={selectedEdu.id}
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5, ease: [0.16, 1, 0.3, 1] }}
+          initial={{ opacity: 0, y: 26 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={SECTION_VIEWPORT}
+          transition={{ duration: 0.55, delay: 0.14, ease: PREMIUM_EASE }}
           className="mt-10 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 p-6 sm:p-8 lg:p-10 shadow-xl shadow-black/5 dark:shadow-black/20"
         >
           <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-6 pb-8 border-b border-slate-200 dark:border-slate-800">
@@ -79,7 +70,7 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
                 </span>
                 {selectedEdu.gpa && (
                   <span className="px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-700 dark:text-amber-300 text-xs font-bold font-mono">
-                    GPA {selectedEdu.gpa}
+                    {pickLang(lang, 'GPA', 'IPK', 'GNO')} {selectedEdu.gpa}
                   </span>
                 )}
                 {selectedEdu.honors && (
@@ -118,7 +109,7 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
                   className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-all cursor-pointer shadow-sm group"
                 >
                   <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400 group-hover:text-slate-950" />
-                  <span>{lang === 'en' ? 'Inspect Document (PDF)' : 'Buka Dokumen (PDF)'}</span>
+                  <span>{pickLang(lang, 'Inspect Document (PDF)', 'Buka Dokumen (PDF)', 'Belgeyi İncele (PDF)')}</span>
                 </button>
               </div>
             )}
@@ -135,7 +126,7 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
               <div className="space-y-3">
                 <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-1.5">
                   <Award className="w-4 h-4 text-teal-600 dark:text-teal-400" />
-                  <span>{lang === 'en' ? 'Key Distinctions & Achievements' : 'Pencapaian & Keunggulan'}</span>
+                  <span>{pickLang(lang, 'Key Distinctions & Achievements', 'Pencapaian & Keunggulan', 'Öne Çıkan Başarılar ve Dereceler')}</span>
                 </h4>
                 <ul className="space-y-2.5">
                   {selectedEdu.keyHighlights[lang].map((highlight, idx) => (
@@ -154,7 +145,7 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
                 <div className="p-5 rounded-2xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 space-y-3">
                   <div className="flex items-center gap-2 text-xs font-bold text-teal-600 dark:text-teal-400 uppercase tracking-wider">
                     <BookOpen className="w-4 h-4" />
-                    <span>{lang === 'en' ? 'Undergraduate Research Thesis' : 'Skripsi Riset Akademik'}</span>
+                    <span>{pickLang(lang, 'Undergraduate Research Thesis', 'Skripsi Riset Akademik', 'Lisans Araştırma Tezi')}</span>
                   </div>
                   <h5 className="text-sm font-bold text-slate-900 dark:text-white leading-snug">
                     "{selectedEdu.thesis.title[lang]}"
@@ -168,7 +159,7 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
               {selectedEdu.coursework && (
                 <div className="space-y-3">
                   <h4 className="text-xs font-semibold text-slate-900 dark:text-white uppercase tracking-wider">
-                    {lang === 'en' ? 'Relevant Quantitative Coursework' : 'Mata Kuliah Kuantitatif Relevan'}
+                    {pickLang(lang, 'Relevant Quantitative Coursework', 'Mata Kuliah Kuantitatif Relevan', 'İlgili Nicel ve Analitik Dersler')}
                   </h4>
                   <div className="flex flex-wrap gap-2 text-xs">
                     {selectedEdu.coursework.map((course) => (

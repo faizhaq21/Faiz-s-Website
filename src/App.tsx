@@ -3,36 +3,101 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-import React, { useState, useEffect } from 'react';
-import { motion } from 'motion/react';
+import React, { useState, useEffect, useCallback, lazy, Suspense } from 'react';
+import { motion, MotionConfig, AnimatePresence, LayoutGroup } from 'motion/react';
 import { Language } from './types/portfolio';
 import { ThemeProvider } from './context/ThemeContext';
 import { ScrollProgressBar } from './components/ScrollProgressBar';
 import { Navbar } from './components/Navbar';
 import { Hero } from './components/Hero';
 import { About } from './components/About';
-import { Education } from './components/Education';
-import { Skills } from './components/Skills';
-import { Projects } from './components/Projects';
-import { CredentialsAndResearch } from './components/CredentialsAndResearch';
-import { Awards } from './components/Awards';
-import { Activities } from './components/Activities';
-import { Experience } from './components/Experience';
-import { References } from './components/References';
-import { Contact } from './components/Contact';
 import { Footer } from './components/Footer';
 import { SpotlightSearch } from './components/SpotlightSearch';
 import { QuickNavigation } from './components/QuickNavigation';
 import { PdfViewerModal } from './components/ui/PdfViewerModal';
-import { SectionDivider } from './components/ui/SectionDivider';
 import { RecruiterQuickViewModal } from './components/RecruiterQuickViewModal';
+import { PageBreadcrumbBar, PageFooterNavigator } from './components/PageNavigator';
+import { PageSkeleton } from './components/ui/PageSkeleton';
+import { PORTFOLIO_PAGES, PageId, getPageMeta, resolvePageFromLocation } from './lib/navigation';
+import { PAGE_FADE_SLIDE_VARIANTS, PREMIUM_EASE } from './lib/motion';
 
-// Shared smooth fade-in-up animation configuration for major portfolio sections
-const sectionFadeInUp = {
-  initial: { opacity: 0, y: 40 },
-  whileInView: { opacity: 1, y: 0 },
-  viewport: { once: true, margin: '-70px' },
-  transition: { duration: 0.65, ease: 'easeOut' as const }
+const PAGE_LOADERS = {
+  education: () => import('./components/Education'),
+  skills: () => import('./components/Skills'),
+  projects: () => import('./components/Projects'),
+  credentials: () => import('./components/CredentialsAndResearch'),
+  awards: () => import('./components/Awards'),
+  experience: () => import('./components/Experience'),
+  activities: () => import('./components/Activities'),
+  recommendations: () => import('./components/Recommendations'),
+  references: () => import('./components/References'),
+  contact: () => import('./components/Contact')
+};
+
+const Education = lazy(() => PAGE_LOADERS.education().then((m) => ({ default: m.Education })));
+const Skills = lazy(() => PAGE_LOADERS.skills().then((m) => ({ default: m.Skills })));
+const Projects = lazy(() => PAGE_LOADERS.projects().then((m) => ({ default: m.Projects })));
+const CredentialsAndResearch = lazy(() =>
+  PAGE_LOADERS.credentials().then((m) => ({ default: m.CredentialsAndResearch }))
+);
+const Awards = lazy(() => PAGE_LOADERS.awards().then((m) => ({ default: m.Awards })));
+const Experience = lazy(() => PAGE_LOADERS.experience().then((m) => ({ default: m.Experience })));
+const Activities = lazy(() => PAGE_LOADERS.activities().then((m) => ({ default: m.Activities })));
+const Recommendations = lazy(() =>
+  PAGE_LOADERS.recommendations().then((m) => ({ default: m.Recommendations }))
+);
+const References = lazy(() => PAGE_LOADERS.references().then((m) => ({ default: m.References })));
+const Contact = lazy(() => PAGE_LOADERS.contact().then((m) => ({ default: m.Contact })));
+
+interface DedicatedPageShellProps {
+  pageId: Exclude<PageId, 'home'>;
+  lang: Language;
+  children: React.ReactNode;
+}
+
+const DedicatedPageShell: React.FC<DedicatedPageShellProps> = ({ pageId, lang, children }) => {
+  const [isInitializing, setIsInitializing] = useState(true);
+
+  useEffect(() => {
+    setIsInitializing(true);
+    // Warm up the lazy module chunk immediately while skeleton is shown
+    PAGE_LOADERS[pageId]?.();
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+    const timer = window.setTimeout(() => {
+      setIsInitializing(false);
+    }, prefersReducedMotion ? 100 : 250);
+
+    return () => window.clearTimeout(timer);
+  }, [pageId]);
+
+  return (
+    <AnimatePresence mode="wait" initial={false}>
+      {isInitializing ? (
+        <motion.div
+          key={`skeleton-${pageId}`}
+          initial={{ opacity: 0.6 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.14, ease: 'easeOut' }}
+        >
+          <PageSkeleton pageId={pageId} lang={lang} />
+        </motion.div>
+      ) : (
+        <motion.div
+          key={`content-${pageId}`}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: PREMIUM_EASE }}
+        >
+          <Suspense fallback={<PageSkeleton pageId={pageId} lang={lang} />}>{children}</Suspense>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
 };
 
 export default function App() {
@@ -40,10 +105,21 @@ export default function App() {
   const [lang, setLang] = useState<Language>(() => {
     if (typeof window !== 'undefined') {
       const saved = localStorage.getItem('faiz_portfolio_lang') as Language;
-      if (saved === 'en' || saved === 'id') return saved;
+      if (saved === 'en' || saved === 'id' || saved === 'tr') return saved;
     }
     return 'en';
   });
+
+  const [{ page: currentPage, direction: pageDirection }, setPageState] = useState<{
+    page: PageId;
+    direction: number;
+  }>(() => ({
+    page:
+      typeof window !== 'undefined'
+        ? resolvePageFromLocation(window.location.pathname, window.location.hash)
+        : 'home',
+    direction: 1
+  }));
 
   const [searchOpen, setSearchOpen] = useState(false);
   const [recruiterOpen, setRecruiterOpen] = useState(false);
@@ -65,16 +141,75 @@ export default function App() {
     document.documentElement.lang = lang;
   }, [lang]);
 
+  // Keep browser document title aligned with active portfolio page
+  useEffect(() => {
+    const meta = getPageMeta(currentPage);
+    document.title =
+      currentPage === 'home'
+        ? lang === 'tr'
+          ? "Faiz Ni'matul Haq — Veri Analisti Portfolyosu"
+          : lang === 'id'
+            ? "Faiz Ni'matul Haq — Portofolio Data Analyst"
+            : "Faiz Ni'matul Haq — Data Analyst Portfolio"
+        : `${meta.label[lang]} — Faiz Ni'matul Haq`;
+  }, [currentPage, lang]);
+
+  // Support browser back/forward and legacy hash navigation
+  useEffect(() => {
+    const syncFromLocation = () => {
+      const resolved = resolvePageFromLocation(window.location.pathname, window.location.hash);
+      setPageState((prev) => {
+        if (prev.page === resolved) return prev;
+        const prevIdx = PORTFOLIO_PAGES.findIndex((p) => p.id === prev.page);
+        const nextIdx = PORTFOLIO_PAGES.findIndex((p) => p.id === resolved);
+        return {
+          page: resolved,
+          direction: nextIdx >= prevIdx ? 1 : -1
+        };
+      });
+    };
+
+    window.addEventListener('popstate', syncFromLocation);
+    window.addEventListener('hashchange', syncFromLocation);
+    return () => {
+      window.removeEventListener('popstate', syncFromLocation);
+      window.removeEventListener('hashchange', syncFromLocation);
+    };
+  }, []);
+
+  const navigateToPage = useCallback((pageId: PageId) => {
+    if (pageId !== 'home') {
+      PAGE_LOADERS[pageId]?.();
+    }
+    const meta = getPageMeta(pageId);
+    if (typeof window !== 'undefined') {
+      if (window.location.pathname !== meta.path || window.location.hash) {
+        window.history.pushState({ pageId }, '', meta.path);
+      }
+    }
+    setPageState((prev) => {
+      if (prev.page === pageId) {
+        if (typeof window !== 'undefined') {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        return prev;
+      }
+      const prevIdx = PORTFOLIO_PAGES.findIndex((p) => p.id === prev.page);
+      const nextIdx = PORTFOLIO_PAGES.findIndex((p) => p.id === pageId);
+      return {
+        page: pageId,
+        direction: nextIdx >= prevIdx ? 1 : -1
+      };
+    });
+  }, []);
+
   const toggleLang = () => {
-    setLang((prev) => (prev === 'en' ? 'id' : 'en'));
+    setLang((prev) => (prev === 'en' ? 'id' : prev === 'id' ? 'tr' : 'en'));
   };
 
-  const handleOpenContact = () => {
-    const contactElem = document.getElementById('contact');
-    if (contactElem) {
-      contactElem.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
+  const handleOpenContact = useCallback(() => {
+    navigateToPage('contact');
+  }, [navigateToPage]);
 
   const handleOpenPdf = (url: string, title: string, subtitle?: string) => {
     setPdfModal({
@@ -102,143 +237,231 @@ export default function App() {
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
-  return (
-    <ThemeProvider>
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col selection:bg-teal-500 selection:text-slate-950 font-sans relative transition-colors duration-300">
-        {/* 1. Thin Animated Scroll Progress Bar at very top of viewport */}
-        <ScrollProgressBar />
-
-        {/* 2. Top Navigation Bar */}
-        <Navbar
-          lang={lang}
-          onToggleLang={toggleLang}
-          onOpenContact={handleOpenContact}
-          onOpenSearch={() => setSearchOpen(true)}
-          onOpenPdf={handleOpenPdf}
-          onOpenRecruiter={() => setRecruiterOpen(true)}
-        />
-
-        {/* 3. Main Single-Page Portfolio Content */}
-        <main className="flex-1">
-          {/* Hero Section */}
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, ease: 'easeOut' }}
-          >
-            <Hero
-              lang={lang}
-              onOpenContact={handleOpenContact}
-              onOpenRecruiter={() => setRecruiterOpen(true)}
-            />
-          </motion.div>
-          
-          {/* About Me Section */}
-          <motion.div {...sectionFadeInUp}>
-            <About lang={lang} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Dedicated Education Section (Directly after About) */}
-          <motion.div {...sectionFadeInUp}>
+  const renderDedicatedSection = () => {
+    switch (currentPage) {
+      case 'education':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
             <Education lang={lang} onOpenPdf={handleOpenPdf} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Skills Competency Matrix */}
-          <motion.div {...sectionFadeInUp}>
-            <Skills lang={lang} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Innovations & Projects */}
-          <motion.div {...sectionFadeInUp}>
+          </div>
+        );
+      case 'skills':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
+            <Skills lang={lang} onNavigate={navigateToPage} />
+          </div>
+        );
+      case 'projects':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
             <Projects lang={lang} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Persistent Section Filter Bar for Official Badges & Journal Repositories */}
-          <motion.div {...sectionFadeInUp}>
+          </div>
+        );
+      case 'credentials':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>div>section]:pt-10 [&>div>section]:lg:pt-12 [&>div>section]:pb-10 [&>div>section]:lg:pb-14">
             <CredentialsAndResearch lang={lang} onOpenPdf={handleOpenPdf} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Competitive Awards Timeline */}
-          <motion.div {...sectionFadeInUp}>
-            <Awards lang={lang} onOpenPdf={handleOpenPdf} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Highlights & Leadership Activities Section */}
-          <motion.div {...sectionFadeInUp}>
-            <Activities lang={lang} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Hands-on Professional Experience */}
-          <motion.div {...sectionFadeInUp}>
+          </div>
+        );
+      case 'awards':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
+            <Awards lang={lang} onOpenPdf={handleOpenPdf} onNavigate={navigateToPage} />
+          </div>
+        );
+      case 'experience':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
             <Experience lang={lang} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Professional References & Endorsements */}
-          <motion.div {...sectionFadeInUp}>
+          </div>
+        );
+      case 'activities':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
+            <Activities lang={lang} />
+          </div>
+        );
+      case 'recommendations':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
+            <Recommendations lang={lang} />
+          </div>
+        );
+      case 'references':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
             <References lang={lang} onOpenContact={handleOpenContact} />
-          </motion.div>
-          
-          <SectionDivider />
-
-          {/* Contact Section */}
-          <motion.div {...sectionFadeInUp}>
+          </div>
+        );
+      case 'contact':
+        return (
+          <div className="bg-white dark:bg-slate-950 [&>section]:pt-8 [&>section]:lg:pt-10 [&>section]:pb-10 [&>section]:lg:pb-14">
             <Contact lang={lang} />
-          </motion.div>
-        </main>
+          </div>
+        );
+      default:
+        return null;
+    }
+  };
 
-        {/* 4. Footer */}
-        <Footer lang={lang} />
+  return (
+    <MotionConfig reducedMotion="user">
+      <ThemeProvider>
+        <div className="min-h-screen overflow-x-clip bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-slate-100 flex flex-col selection:bg-teal-500 selection:text-slate-950 font-sans relative transition-colors duration-300">
+          {/* 1. Thin Animated Scroll Progress Bar at very top of viewport */}
+          <ScrollProgressBar />
 
-        {/* 5. Spotlight Search & Recruiter Shortcuts Modal (Cmd+K) */}
-        <SpotlightSearch
-          isOpen={searchOpen}
-          onClose={() => setSearchOpen(false)}
-          lang={lang}
-          onOpenRecruiter={() => setRecruiterOpen(true)}
-        />
+          {/* 2. Top Navigation Bar */}
+          <Navbar
+            lang={lang}
+            currentPage={currentPage}
+            onNavigate={navigateToPage}
+            onToggleLang={toggleLang}
+            onSelectLang={setLang}
+            onOpenContact={handleOpenContact}
+            onOpenPdf={handleOpenPdf}
+          />
 
-        {/* 6. Floating Quick Navigation Widget */}
-        <QuickNavigation
-          lang={lang}
-          onOpenSearch={() => setSearchOpen(true)}
-          onOpenContact={handleOpenContact}
-          onOpenRecruiter={() => setRecruiterOpen(true)}
-        />
+          {/* 3. Multi-Page Portfolio Content */}
+          <main className="flex-1">
+            <LayoutGroup>
+              <AnimatePresence
+                mode="wait"
+                initial={false}
+                custom={pageDirection}
+                onExitComplete={() => {
+                  if (typeof window !== 'undefined') {
+                    window.scrollTo({ top: 0, behavior: 'auto' });
+                  }
+                }}
+              >
+                {currentPage === 'home' ? (
+                  <motion.div
+                    key="home"
+                    custom={pageDirection}
+                    variants={PAGE_FADE_SLIDE_VARIANTS}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className="will-change-transform"
+                  >
+                    {/* Hero Section (Light: Crisp White Canvas) */}
+                    <div className="bg-white dark:bg-slate-950">
+                      <Hero
+                        lang={lang}
+                        onOpenContact={handleOpenContact}
+                        onOpenRecruiter={() => setRecruiterOpen(true)}
+                        onNavigate={navigateToPage}
+                      />
+                    </div>
 
-        {/* 7. Reusable PDF Document Modal Viewer */}
-        <PdfViewerModal
-          isOpen={pdfModal.isOpen}
-          onClose={() => setPdfModal((prev) => ({ ...prev, isOpen: false }))}
-          pdfUrl={pdfModal.url}
-          title={pdfModal.title}
-          subtitle={pdfModal.subtitle}
-          lang={lang}
-        />
+                    {/* Simplified About Me + Interactive Section Directory */}
+                    <div className="bg-slate-100/75 dark:bg-slate-900/25 border-y border-slate-200/80 dark:border-slate-800/40">
+                      <About lang={lang} onNavigate={navigateToPage} />
+                    </div>
+                  </motion.div>
+                ) : (
+                  <motion.div
+                    key="subpage-layout"
+                    custom={pageDirection}
+                    variants={PAGE_FADE_SLIDE_VARIANTS}
+                    initial="initial"
+                    animate="animate"
+                    exit="exit"
+                    className="will-change-transform"
+                  >
+                    {/* Top Profile Header, Breadcrumb & Horizontal Quick-Jump Bar */}
+                    <div className="bg-slate-100/70 dark:bg-slate-900/30 border-b border-slate-200/80 dark:border-slate-800/60">
+                      <PageBreadcrumbBar
+                        currentPage={currentPage}
+                        lang={lang}
+                        onNavigate={navigateToPage}
+                      />
+                    </div>
 
-        {/* 8. Recruiter Fast-Track 60-Second Executive Summary Modal (Press R) */}
-        <RecruiterQuickViewModal
-          isOpen={recruiterOpen}
-          onClose={() => setRecruiterOpen(false)}
-          lang={lang}
-          onOpenPdf={handleOpenPdf}
-        />
-      </div>
-    </ThemeProvider>
+                    {/* Dedicated Sub-page Fade-Slide Transition + Skeleton Loading */}
+                    <AnimatePresence
+                      mode="wait"
+                      initial={false}
+                      custom={pageDirection}
+                      onExitComplete={() => {
+                        if (typeof window !== 'undefined') {
+                          window.scrollTo({ top: 0, behavior: 'auto' });
+                        }
+                      }}
+                    >
+                      <motion.div
+                        key={currentPage}
+                        custom={pageDirection}
+                        variants={PAGE_FADE_SLIDE_VARIANTS}
+                        initial="initial"
+                        animate="animate"
+                        exit="exit"
+                        className="will-change-transform"
+                      >
+                        {/* Active Dedicated Section Page */}
+                        <DedicatedPageShell pageId={currentPage} lang={lang}>
+                          {renderDedicatedSection()}
+                        </DedicatedPageShell>
+
+                        {/* Bottom Prev/Next Stepper & Page Directory */}
+                        <div className="bg-slate-50 dark:bg-slate-950">
+                          <PageFooterNavigator
+                            currentPage={currentPage}
+                            lang={lang}
+                            onNavigate={navigateToPage}
+                          />
+                        </div>
+                      </motion.div>
+                    </AnimatePresence>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </LayoutGroup>
+          </main>
+
+          {/* 4. Footer */}
+          <Footer lang={lang} currentPage={currentPage} onNavigate={navigateToPage} />
+
+          {/* 5. Spotlight Search & Recruiter Shortcuts Modal (Cmd+K) */}
+          <SpotlightSearch
+            isOpen={searchOpen}
+            onClose={() => setSearchOpen(false)}
+            lang={lang}
+            onOpenRecruiter={() => setRecruiterOpen(true)}
+            onNavigate={navigateToPage}
+          />
+
+          {/* 6. Floating Quick Navigation Widget */}
+          <QuickNavigation
+            lang={lang}
+            currentPage={currentPage}
+            onNavigate={navigateToPage}
+            onOpenSearch={() => setSearchOpen(true)}
+            onOpenContact={handleOpenContact}
+            onOpenRecruiter={() => setRecruiterOpen(true)}
+          />
+
+          {/* 7. Reusable PDF Document Modal Viewer */}
+          <PdfViewerModal
+            isOpen={pdfModal.isOpen}
+            onClose={() => setPdfModal((prev) => ({ ...prev, isOpen: false }))}
+            pdfUrl={pdfModal.url}
+            title={pdfModal.title}
+            subtitle={pdfModal.subtitle}
+            lang={lang}
+          />
+
+          {/* 8. Recruiter Fast-Track 60-Second Executive Summary Modal (Press R) */}
+          <RecruiterQuickViewModal
+            isOpen={recruiterOpen}
+            onClose={() => setRecruiterOpen(false)}
+            lang={lang}
+            onOpenPdf={handleOpenPdf}
+            onNavigate={navigateToPage}
+          />
+        </div>
+      </ThemeProvider>
+    </MotionConfig>
   );
 }

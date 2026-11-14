@@ -1,11 +1,14 @@
 import React, { useState } from 'react';
-import { ExternalLink, ShieldCheck, Check, Copy, Award, Cloud, Cpu, FileCheck, FileText, Download, Eye } from 'lucide-react';
+import { ExternalLink, ShieldCheck, BadgeCheck, Check, Copy, Award, Cloud, Cpu, FileCheck, FileText, Download, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Language, CredlyBadge } from '../types/portfolio';
 import { CREDLY_BADGES, PERSONAL_INFO } from '../data/portfolioData';
 import { Pagination } from './ui/Pagination';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
 import { CertificateCardPreview } from './ui/CertificateCardPreview';
+import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
 
 interface CertificationsProps {
   lang: Language;
@@ -61,109 +64,108 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
   return (
     <section id="certifications" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6"
-        >
-          {/* Title & Description Block */}
-          <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Verified Professional Credentials' : 'Kredensial Profesional Tervalidasi'}</span>
-            </div>
-            <HashHeading
-              id="certifications"
-              title={
-                lang === 'en'
-                  ? 'Official Credly Digital Badges & Certifications'
-                  : 'Lencana Digital Resmi Credly & Sertifikasi'
-              }
-            />
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              {lang === 'en'
-                ? 'Every credential is cryptographically verifiable on Credly, proving hands-on mastery in enterprise data analysis, cloud architectures, and project management. Inspect or download verified certificates below.'
-                : 'Setiap sertifikat terdaftar dan dapat diverifikasi langsung di Credly, membuktikan kompetensi dalam analitik data, arsitektur cloud, dan manajemen proyek. Tinjau atau unduh sertifikat resmi di bawah ini.'}
-            </p>
-          </div>
-
-          {/* Selection Filter Placed Directly After Description Text */}
-          <div className="pt-2 flex flex-wrap items-center justify-between gap-4">
-            <div className="flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl">
-              {issuers.map((issuer) => (
-                <button
-                  key={issuer}
-                  onClick={() => handleIssuerChange(issuer)}
-                  className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                    activeIssuer === issuer
-                      ? 'bg-teal-500 text-slate-950 shadow-sm'
-                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-                  }`}
-                >
-                  {issuer}
-                </button>
-              ))}
-            </div>
-
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="certifications"
+          sectionNumber="05"
+          accent="teal"
+          icon={<BadgeCheck />}
+          kicker={pickLang(lang, 'Verified Professional Credentials', 'Kredensial Profesional Tervalidasi', 'Doğrulanmış Profesyonel Sertifikalar')}
+          title={pickLang(
+            lang,
+            'Official Credly Digital Badges & Certifications',
+            'Lencana Digital Resmi Credly & Sertifikasi',
+            'Resmi Credly Dijital Rozetleri ve Sertifikalar'
+          )}
+          subtitle={pickLang(
+            lang,
+            'Every credential is cryptographically verifiable on Credly, proving hands-on mastery in enterprise data analysis, cloud architectures, and project management. Inspect or download verified certificates below.',
+            'Setiap sertifikat terdaftar dan dapat diverifikasi langsung di Credly, membuktikan kompetensi dalam analitik data, arsitektur cloud, dan manajemen proyek. Tinjau atau unduh sertifikat resmi di bawah ini.',
+            'Her sertifika Credly üzerinde kriptografik olarak doğrulanabilir; kurumsal veri analizi, bulut mimarileri ve proje yönetimindeki uygulamalı uzmanlığı kanıtlar. Aşağıdan belgeleri inceleyebilir veya indirebilirsiniz.'
+          )}
+          actions={
             <a
               href={PERSONAL_INFO.credly}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700/80 hover:border-teal-500/60 bg-white dark:bg-slate-900 text-xs font-semibold text-teal-600 dark:text-teal-300 hover:text-teal-700 dark:hover:text-white transition-all whitespace-nowrap shadow-sm"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700/80 hover:border-teal-500/60 bg-white dark:bg-slate-900 text-xs font-semibold text-teal-700 dark:text-teal-300 hover:text-teal-800 dark:hover:text-white transition-all whitespace-nowrap shadow-xs"
             >
-              <span>{lang === 'en' ? 'Verify Full Credly Profile (10+ Badges)' : 'Profil Credly Resmi (10+ Lencana)'}</span>
+              <span>
+                {pickLang(
+                  lang,
+                  'Verify Full Credly Profile (10+ Badges)',
+                  'Profil Credly Resmi (10+ Lencana)',
+                  'Tam Credly Profilini Doğrula (10+ Rozet)'
+                )}
+              </span>
               <ExternalLink className="w-3.5 h-3.5" />
             </a>
-          </div>
-        </motion.div>
+          }
+        >
+          {/* Issuer Filter Pills */}
+          <AnimatedTabBar
+            layoutId="certsTabPill"
+            tabs={issuers.map((issuer) => ({
+              id: issuer,
+              label: issuer === 'All' ? pickLang(lang, 'All', 'Semua', 'Tümü') : issuer
+            }))}
+            activeId={activeIssuer}
+            onChange={(id) => handleIssuerChange(id)}
+            defaultActivePillClassName="bg-teal-600"
+          />
+        </SectionHeader>
 
-        {/* Badges Grid: Rich Media Presentation Matching Projects */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-          {paginatedBadges.map((badge, idx) => (
+        {/* Badges Grid: Rich Media Presentation with Staggered Scroll Reveal */}
+        <motion.div
+          key={`${activeIssuer}-${currentPage}`}
+          variants={createStaggerContainer(0.065, 0.14)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={SECTION_VIEWPORT}
+          className="print-certs-list mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+        >
+          {paginatedBadges.map((badge) => (
             <motion.div
               key={badge.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.06, 0.2), ease: [0.16, 1, 0.3, 1] }}
+              variants={staggerItemVariants}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
-              className="rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-colors overflow-hidden flex flex-col justify-between shadow-md hover:shadow-2xl hover:shadow-teal-500/5 group"
+              className="print-cert-item rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-colors overflow-hidden flex flex-col justify-between shadow-md hover:shadow-2xl hover:shadow-teal-500/5 group"
             >
               <div>
-                {/* 1. Visual Certificate Preview Banner (Like Projects media container) */}
-                <CertificateCardPreview
-                  type="certification"
-                  title={badge.title}
-                  issuerOrOrg={badge.issuer}
-                  dateOrYear={badge.issueDate}
-                  medalOrLevel={badge.level}
-                  idNumber={badge.credlyId}
-                  thumbnailUrl={badge.thumbnailUrl}
-                  onPreview={
-                    onOpenPdf
-                      ? () =>
-                          onOpenPdf(
-                            badge.certificateUrl || '/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf',
-                            badge.title,
-                            `${badge.issuer} · Credly ID: ${badge.credlyId}`
-                          )
-                      : undefined
-                  }
-                  downloadUrl={badge.certificateUrl || '/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf'}
-                  downloadFilename={`Certificate_${badge.id}_Faiz_Ni_matul_Haq.pdf`}
-                  lang={lang}
-                />
+                {/* 1. Visual Certificate Preview Banner (hidden in print resume mode) */}
+                <div className="print-cert-banner">
+                  <CertificateCardPreview
+                    type="certification"
+                    title={badge.title}
+                    issuerOrOrg={badge.issuer}
+                    dateOrYear={badge.issueDate}
+                    medalOrLevel={badge.level}
+                    idNumber={badge.credlyId}
+                    thumbnailUrl={badge.thumbnailUrl}
+                    onPreview={
+                      onOpenPdf
+                        ? () =>
+                            onOpenPdf(
+                              badge.certificateUrl || '/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf',
+                              badge.title,
+                              `${badge.issuer} · Credly ID: ${badge.credlyId}`
+                            )
+                        : undefined
+                    }
+                    downloadUrl={badge.certificateUrl || '/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf'}
+                    downloadFilename={`Certificate_${badge.id}_Faiz_Ni_matul_Haq.pdf`}
+                    lang={lang}
+                  />
+                </div>
 
                 {/* 2. Card Content Body */}
-                <div className="p-6 space-y-4">
+                <div className="print-cert-body p-6 space-y-4">
                   {/* Issuer & Level Info Header with Badge Thumbnail alongside Entry */}
-                  <div className="flex items-start justify-between gap-3">
+                  <div className="print-cert-header flex items-start justify-between gap-3">
                     <div className="flex items-center gap-3">
                       {/* Interactive Badge Thumbnail with Overlay 'View' icon */}
                       {badge.thumbnailUrl ? (
-                        <div className="relative group/thumb w-14 h-14 shrink-0 rounded-2xl p-1.5 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden flex items-center justify-center">
+                        <div className="print-cert-thumb relative group/thumb w-14 h-14 shrink-0 rounded-2xl p-1.5 bg-gradient-to-br from-slate-100 to-slate-200 dark:from-slate-800 dark:to-slate-900 border border-slate-200 dark:border-slate-700/80 shadow-sm overflow-hidden flex items-center justify-center">
                           <img
                             src={badge.thumbnailUrl}
                             alt={badge.title}
@@ -184,14 +186,14 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                               }
                             }}
                             className="absolute inset-0 bg-slate-950/75 opacity-0 group-hover/thumb:opacity-100 flex flex-col items-center justify-center text-teal-400 transition-opacity cursor-pointer z-10"
-                            title={lang === 'en' ? 'View Certificate' : 'Lihat Sertifikat'}
+                            title={pickLang(lang, 'View Certificate', 'Lihat Sertifikat', 'Sertifikayı Görüntüle')}
                           >
                             <Eye className="w-5 h-5 drop-shadow" />
                             <span className="text-[9px] font-bold text-white tracking-wider">VIEW</span>
                           </button>
                         </div>
                       ) : (
-                        <div className="p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
+                        <div className="print-cert-thumb p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
                           {getIssuerIcon(badge.issuer)}
                         </div>
                       )}
@@ -208,6 +210,11 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                         </div>
                       </div>
                     </div>
+
+                    {/* Print-only Verification ID */}
+                    <span className="print-only-id hidden font-mono text-[9pt] text-slate-600">
+                      ID: {badge.credlyId}
+                    </span>
 
                     {/* Copy Credly ID Button */}
                     <button
@@ -230,17 +237,17 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                   </div>
 
                   {/* Badge Title */}
-                  <h3 className="text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors tracking-tight leading-snug">
+                  <h3 className="print-cert-title text-base font-bold text-slate-900 dark:text-white group-hover:text-teal-600 dark:group-hover:text-teal-300 transition-colors tracking-tight leading-snug">
                     {badge.title}
                   </h3>
 
                   {/* Description */}
-                  <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
+                  <p className="print-cert-desc text-xs sm:text-sm text-slate-600 dark:text-slate-400 leading-relaxed line-clamp-2">
                     {badge.description[lang]}
                   </p>
 
                   {/* Verified Skills Tags */}
-                  <div className="flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-1">
+                  <div className="print-cert-skills flex flex-wrap items-center gap-1.5 text-[11px] text-slate-600 dark:text-slate-300 pt-1">
                     {badge.skills.slice(0, 3).map((skill) => (
                       <span
                         key={skill}
@@ -259,7 +266,7 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
               </div>
 
               {/* 3. Card Action Toolbar: Show Certificate, Download, Verify */}
-              <div className="p-6 pt-0 border-t border-slate-100 dark:border-slate-800/80 mt-2">
+              <div className="print-cert-actions p-6 pt-0 border-t border-slate-100 dark:border-slate-800/80 mt-2">
                 <div className="flex items-center justify-between gap-2 pt-4">
                   <div className="flex items-center gap-2">
                     {/* Show Certificate Button */}
@@ -274,10 +281,10 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                           )
                         }
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
-                        title={lang === 'en' ? 'Show Certificate in PDF Viewer' : 'Buka Sertifikat'}
+                        title={pickLang(lang, 'Show Certificate in PDF Viewer', 'Buka Sertifikat', 'Sertifikayı PDF Olarak Aç')}
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Show Certificate' : 'Lihat Sertifikat'}</span>
+                        <span>{pickLang(lang, 'Show Certificate', 'Lihat Sertifikat', 'Sertifikayı Göster')}</span>
                       </button>
                     ) : (
                       <a
@@ -287,7 +294,7 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition-all shadow-sm"
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Show Certificate' : 'Lihat Sertifikat'}</span>
+                        <span>{pickLang(lang, 'Show Certificate', 'Lihat Sertifikat', 'Sertifikayı Göster')}</span>
                       </a>
                     )}
 
@@ -296,10 +303,10 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                       href={badge.certificateUrl || '/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf'}
                       download={`Certificate_${badge.id}_Faiz_Ni_matul_Haq.pdf`}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors"
-                      title={lang === 'en' ? 'Download Certificate Document' : 'Unduh Berkas Sertifikat'}
+                      title={pickLang(lang, 'Download Certificate Document', 'Unduh Berkas Sertifikat', 'Sertifika Belgesini İndir')}
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span className="hidden sm:inline">{lang === 'en' ? 'Download' : 'Unduh'}</span>
+                      <span className="hidden sm:inline">{pickLang(lang, 'Download', 'Unduh', 'İndir')}</span>
                     </a>
                   </div>
 
@@ -318,22 +325,24 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Multi-page Pagination Controls */}
-        <Pagination
-          currentPage={currentPage}
-          totalPages={totalPages}
-          onPageChange={(page) => {
-            setCurrentPage(page);
-            const elem = document.getElementById('certifications');
-            if (elem) elem.scrollIntoView({ behavior: 'smooth' });
-          }}
-          totalItems={filteredBadges.length}
-          itemsPerPage={ITEMS_PER_PAGE}
-          itemName={{ en: 'badges', id: 'lencana' }}
-          lang={lang}
-        />
+        <div className="no-print">
+          <Pagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={(page) => {
+              setCurrentPage(page);
+              const elem = document.getElementById('certifications');
+              if (elem) elem.scrollIntoView({ behavior: 'smooth' });
+            }}
+            totalItems={filteredBadges.length}
+            itemsPerPage={ITEMS_PER_PAGE}
+            itemName={{ en: 'badges', id: 'lencana', tr: 'rozet' }}
+            lang={lang}
+          />
+        </div>
       </div>
     </section>
   );

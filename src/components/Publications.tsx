@@ -4,7 +4,10 @@ import { motion } from 'motion/react';
 import { Language, PublicationItem } from '../types/portfolio';
 import { PUBLICATIONS, PERSONAL_INFO } from '../data/portfolioData';
 import { Pagination } from './ui/Pagination';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
+import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
 
 interface PublicationsProps {
   lang: Language;
@@ -25,11 +28,11 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
   };
 
   const categories = [
-    { id: 'all', label: lang === 'en' ? 'All Publications' : 'Semua Publikasi' },
-    { id: 'marine-spatial', label: lang === 'en' ? 'Marine & Spatial Ecology' : 'Ekologi Spasial Maritim' },
-    { id: 'health-tech', label: lang === 'en' ? 'Health Tech & Algorithms' : 'Algoritma & Kesehatan' },
-    { id: 'policy-sdg', label: lang === 'en' ? 'Food Security & SDGs' : 'Ketahanan Pangan & SDGs' },
-    { id: 'social-analytics', label: lang === 'en' ? 'Social & Demographics' : 'Sosio-Demografi' },
+    { id: 'all', label: pickLang(lang, 'All Publications', 'Semua Publikasi', 'Tüm Yayınlar') },
+    { id: 'marine-spatial', label: pickLang(lang, 'Marine & Spatial Ecology', 'Ekologi Spasial Maritim', 'Deniz ve Mekânsal Ekoloji') },
+    { id: 'health-tech', label: pickLang(lang, 'Health Tech & Algorithms', 'Algoritma & Kesehatan', 'Sağlık Teknolojisi ve Algoritmalar') },
+    { id: 'policy-sdg', label: pickLang(lang, 'Food Security & SDGs', 'Ketahanan Pangan & SDGs', 'Gıda Güvenliği ve Sürdürülebilirlik') },
+    { id: 'social-analytics', label: pickLang(lang, 'Social & Demographics', 'Sosio-Demografi', 'Sosyal ve Demografik Analiz') },
   ];
 
   const filteredPubs = activeCategory === 'all'
@@ -52,61 +55,49 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
   return (
     <section id="publications" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6"
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="publications"
+          sectionNumber="06"
+          accent="blue"
+          icon={<BookOpen />}
+          kicker={pickLang(lang, 'Peer Research & Scholarly Works', 'Karya Ilmiah & Riset Akademik', 'Hakemli Araştırmalar ve Akademik Çalışmalar')}
+          title={pickLang(
+            lang,
+            'Scientific Publications & Journal Repositories',
+            'Publikasi Ilmiah & Makalah Riset',
+            'Bilimsel Yayınlar ve Araştırma Arşivi'
+          )}
+          subtitle={pickLang(
+            lang,
+            'Grounding business intelligence in empirical scientific discipline. Explore peer-reviewed undergraduate thesis research, award-winning health algorithm papers, and national policy analyses.',
+            'Mendasari business intelligence pada disiplin sains empiris. Telusuri penelitian skripsi S1 bereputasi, makalah algoritma kesehatan juara emas, dan analisis kebijakan nasional.',
+            'İş zekâsını ampirik bilimsel disiplinle temellendiriyoruz. Hakemli lisans tezi araştırmalarını, ödüllü sağlık algoritması makalelerini ve ulusal politika analizlerini keşfedin.'
+          )}
         >
-          {/* Title & Description Block */}
-          <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Microscope className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Peer Research & Scholarly Works' : 'Karya Ilmiah & Riset Akademik'}</span>
-            </div>
-            <HashHeading
-              id="publications"
-              title={
-                lang === 'en'
-                  ? 'Scientific Publications & Journal Repositories'
-                  : 'Publikasi Ilmiah & Makalah Riset'
-              }
-            />
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              {lang === 'en'
-                ? 'Grounding business intelligence in empirical scientific discipline. Explore peer-reviewed undergraduate thesis research, award-winning health algorithm papers, and national policy analyses.'
-                : 'Mendasari business intelligence pada disiplin sains empiris. Telusuri penelitian skripsi S1 bereputasi, makalah algoritma kesehatan juara emas, dan analisis kebijakan nasional.'}
-            </p>
-          </div>
+          {/* Selection Filter Tabs */}
+          <AnimatedTabBar
+            layoutId="pubsTabPill"
+            tabs={categories}
+            activeId={activeCategory}
+            onChange={(id) => handleCategoryChange(id)}
+            defaultActivePillClassName="bg-blue-600"
+          />
+        </SectionHeader>
 
-          {/* Selection Filter Tabs Placed Directly After Description Text */}
-          <div className="pt-2 flex flex-wrap items-center gap-1.5 p-1 bg-slate-200/80 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl w-fit">
-            {categories.map((c) => (
-              <button
-                key={c.id}
-                onClick={() => handleCategoryChange(c.id)}
-                className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer whitespace-nowrap ${
-                  activeCategory === c.id
-                    ? 'bg-teal-500 text-slate-950 shadow-sm'
-                    : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-                }`}
-              >
-                {c.label}
-              </button>
-            ))}
-          </div>
-        </motion.div>
-
-        {/* Publications Grid with Motion */}
-        <div className="mt-10 space-y-6">
-          {paginatedPubs.map((pub, idx) => (
+        {/* Publications Grid with Staggered Scroll Reveal */}
+        <motion.div
+          key={`${activeCategory}-${currentPage}`}
+          variants={createStaggerContainer(0.1, 0.14)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={SECTION_VIEWPORT}
+          className="mt-10 space-y-6"
+        >
+          {paginatedPubs.map((pub) => (
             <motion.div
               key={pub.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.08, 0.2), ease: [0.16, 1, 0.3, 1] }}
+              variants={staggerItemVariants}
               whileHover={{ y: -3, transition: { duration: 0.2 } }}
               onClick={() => setSelectedPub(pub)}
               className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800/80 hover:border-teal-500/50 transition-colors flex flex-col justify-between space-y-5 shadow-sm hover:shadow-xl hover:shadow-teal-500/5 group cursor-pointer"
@@ -148,7 +139,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
                 {/* Key Empirical Findings Strip */}
                 <div className="mt-5 p-4 rounded-2xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800/80 space-y-2">
                   <div className="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-                    {lang === 'en' ? 'Core Empirical Findings & Impact' : 'Temuan Kunci & Dampak Riset'}
+                    {pickLang(lang, 'Core Empirical Findings & Impact', 'Temuan Kunci & Dampak Riset', 'Temel Ampirik Bulgular ve Etki')}
                   </div>
                   <ul className="space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
                     {pub.keyFindings[lang].map((finding, fIdx) => (
@@ -166,7 +157,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
                 {/* Methodology string */}
                 <div className="text-slate-600 dark:text-slate-400">
                   <span className="font-semibold text-slate-800 dark:text-slate-300">
-                    {lang === 'en' ? 'Methodology: ' : 'Metodologi: '}
+                    {pickLang(lang, 'Methodology: ', 'Metodologi: ', 'Metodoloji: ')}
                   </span>
                   <span>{pub.methodology[lang]}</span>
                 </div>
@@ -185,40 +176,42 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
                         );
                       }}
                       className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-teal-500/60 bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:text-teal-600 dark:hover:text-white transition-colors cursor-pointer text-xs"
-                      title={lang === 'en' ? 'Inspect Publication Document in PDF Viewer' : 'Buka Dokumen Publikasi di Penampil PDF'}
+                      title={pickLang(lang, 'Inspect Publication Document in PDF Viewer', 'Buka Dokumen Publikasi di Penampil PDF', 'Yayın Belgesini PDF Görüntüleyicide Aç')}
                     >
                       <FileText className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                      <span>{lang === 'en' ? 'View Document' : 'Buka Dokumen'}</span>
+                      <span>{pickLang(lang, 'View Document', 'Buka Dokumen', 'Belgeyi Gör')}</span>
                     </button>
                   )}
 
                   <button
                     onClick={(e) => handleCopyCitation(pub, e)}
                     className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-100 dark:bg-slate-950 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer text-xs"
-                    title="Copy standard academic citation"
+                    title={pickLang(lang, 'Copy standard academic citation', 'Salin sitasi akademik standar', 'Standart akademik atıf kopyala')}
                   >
                     {copiedCitationId === pub.id ? (
                       <>
                         <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
-                        <span className="text-teal-600 dark:text-teal-400">{lang === 'en' ? 'Copied' : 'Tersalin'}</span>
+                        <span className="text-teal-600 dark:text-teal-400">
+                          {pickLang(lang, 'Copied', 'Tersalin', 'Kopyalandı')}
+                        </span>
                       </>
                     ) : (
                       <>
                         <Copy className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Copy Citation' : 'Salin Sitasi'}</span>
+                        <span>{pickLang(lang, 'Copy Citation', 'Salin Sitasi', 'Atıfı Kopyala')}</span>
                       </>
                     )}
                   </button>
 
                   <span className="inline-flex items-center gap-1 text-teal-600 dark:text-teal-400 font-semibold group-hover:translate-x-1 transition-transform">
-                    <span>{lang === 'en' ? 'Full Abstract' : 'Detail Makalah'}</span>
+                    <span>{pickLang(lang, 'Full Abstract', 'Detail Makalah', 'Tam Özet')}</span>
                     <ChevronRight className="w-4 h-4" />
                   </span>
                 </div>
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Multi-page Pagination Controls */}
         <Pagination
@@ -231,7 +224,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
           }}
           totalItems={filteredPubs.length}
           itemsPerPage={ITEMS_PER_PAGE}
-          itemName={{ en: 'publications', id: 'publikasi' }}
+          itemName={{ en: 'publications', id: 'publikasi', tr: 'yayın' }}
           lang={lang}
         />
       </div>
@@ -267,14 +260,14 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
             <div className="space-y-4 text-sm text-slate-700 dark:text-slate-300 leading-relaxed">
               <div>
                 <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  {lang === 'en' ? 'Abstract' : 'Abstrak'}
+                  {pickLang(lang, 'Abstract', 'Abstrak', 'Özet')}
                 </h4>
                 <p>{selectedPub.abstract[lang]}</p>
               </div>
 
               <div>
                 <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  {lang === 'en' ? 'Key Insights' : 'Wawasan Utama'}
+                  {pickLang(lang, 'Key Insights', 'Wawasan Utama', 'Temel Çıkarımlar')}
                 </h4>
                 <ul className="space-y-1 text-xs">
                   {selectedPub.keyFindings[lang].map((f, i) => (
@@ -288,7 +281,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
 
               <div>
                 <h4 className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider mb-1">
-                  {lang === 'en' ? 'Standard Citation' : 'Sitasi Format Standar'}
+                  {pickLang(lang, 'Standard Citation', 'Sitasi Format Standar', 'Standart Akademik Atıf')}
                 </h4>
                 <div className="p-3 rounded-xl bg-slate-100 dark:bg-slate-950 font-mono text-xs text-slate-800 dark:text-slate-300 border border-slate-200 dark:border-slate-800">
                   {selectedPub.citation}
@@ -301,7 +294,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
                 onClick={() => setSelectedPub(null)}
                 className="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-semibold text-xs cursor-pointer"
               >
-                {lang === 'en' ? 'Close' : 'Tutup'}
+                {pickLang(lang, 'Close', 'Tutup', 'Kapat')}
               </button>
             </div>
           </div>

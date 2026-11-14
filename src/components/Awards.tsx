@@ -5,15 +5,20 @@ import { motion } from 'motion/react';
 import { Language, AwardItem } from '../types/portfolio';
 import { AWARDS } from '../data/portfolioData';
 import { Pagination } from './ui/Pagination';
-import { HashHeading } from './ui/HashHeading';
+import { SectionHeader } from './ui/SectionHeader';
 import { CertificateCardPreview } from './ui/CertificateCardPreview';
+import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
+import { pickLang } from '../lib/i18n';
+import { PageId } from '../lib/navigation';
 
 interface AwardsProps {
   lang: Language;
   onOpenPdf?: (url: string, title: string, subtitle?: string) => void;
+  onNavigate?: (page: PageId) => void;
 }
 
-export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
+export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) => {
   const [filterMedal, setFilterMedal] = useState<'all' | 'gold' | 'silver' | 'honor'>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [celebratedId, setCelebratedId] = useState<string | null>(null);
@@ -58,21 +63,21 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
         return (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
             <Trophy className="w-3.5 h-3.5 text-amber-400" />
-            <span>{lang === 'en' ? 'Gold Medal' : 'Medali Emas'}</span>
+            <span>{pickLang(lang, 'Gold Medal', 'Medali Emas', 'Altın Madalya')}</span>
           </div>
         );
       case 'silver':
         return (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-400/10 border border-slate-400/30 text-slate-200 text-xs font-bold">
             <Medal className="w-3.5 h-3.5 text-slate-300" />
-            <span>{lang === 'en' ? 'Silver Medal' : 'Medali Perak'}</span>
+            <span>{pickLang(lang, 'Silver Medal', 'Medali Perak', 'Gümüş Madalya')}</span>
           </div>
         );
       default:
         return (
           <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-bold">
             <Star className="w-3.5 h-3.5 text-teal-400" />
-            <span>{lang === 'en' ? 'National Honor' : 'Prestasi Nasional'}</span>
+            <span>{pickLang(lang, 'National Honor', 'Prestasi Nasional', 'Ulusal Onur Ödülü')}</span>
           </div>
         );
     }
@@ -81,88 +86,73 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
   return (
     <section id="awards" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Section Header with Motion */}
-        <motion.div
-          initial={{ opacity: 0, y: 28 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: '-60px' }}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="space-y-6"
+        {/* Stylized Section Header Banner */}
+        <SectionHeader
+          id="awards"
+          sectionNumber="07"
+          accent="amber"
+          icon={<Trophy />}
+          kicker={pickLang(lang, 'Competitive Distinctions', 'Prestasi & Penghargaan', 'Ulusal Başarılar ve Ödüller')}
+          title={pickLang(
+            lang,
+            'National Medals & Academic Honors',
+            'Medali Emas, Perak & Penghargaan Nasional',
+            'Ulusal Madalyalar ve Akademik Onur Ödülleri'
+          )}
+          subtitle={pickLang(
+            lang,
+            'Recognized at national competitions organized by the Ministry of Education (Puspresnas), Telkomsel, PT Adaro Energy, and premier universities.',
+            'Diakui dalam berbagai kompetisi nasional oleh Pusat Prestasi Nasional Kemendikbudristek, Telkomsel, PT Adaro Energy, dan universitas terkemuka.',
+            'Eğitim Bakanlığı (Puspresnas), Telkomsel, PT Adaro Energy ve önde gelen üniversiteler tarafından düzenlenen ulusal yarışmalarda takdir edildi.'
+          )}
         >
-          {/* Title & Description Block */}
-          <div className="max-w-3xl">
-            <div className="text-xs font-semibold text-teal-600 dark:text-teal-400 uppercase tracking-wider mb-2 flex items-center gap-1.5">
-              <Trophy className="w-3.5 h-3.5" />
-              <span>{lang === 'en' ? 'Competitive Distinctions' : 'Prestasi & Penghargaan'}</span>
-            </div>
-            <HashHeading
-              id="awards"
-              title={
-                lang === 'en'
-                  ? 'National Medals & Academic Honors'
-                  : 'Medali Emas, Perak & Penghargaan Nasional'
+          {/* Medal Filter Tabs */}
+          <AnimatedTabBar
+            layoutId="awardsTabPill"
+            tabs={[
+              {
+                id: 'all',
+                label: pickLang(lang, 'All Honors', 'Semua', 'Tümü'),
+                activePillClassName: 'bg-amber-500',
+                activeTextClassName: 'text-slate-950'
+              },
+              {
+                id: 'gold',
+                label: `🥇 ${pickLang(lang, 'Gold Medals', 'Emas', 'Altın Madalya')}`,
+                activePillClassName: 'bg-amber-500',
+                activeTextClassName: 'text-slate-950'
+              },
+              {
+                id: 'silver',
+                label: `🥈 ${pickLang(lang, 'Silver Medals', 'Perak', 'Gümüş Madalya')}`,
+                activePillClassName: 'bg-slate-300 dark:bg-slate-200',
+                activeTextClassName: 'text-slate-950'
+              },
+              {
+                id: 'honor',
+                label: `🏅 ${pickLang(lang, 'Top Talents', 'Penghargaan Khusus', 'Özel Ödüller')}`,
+                activePillClassName: 'bg-teal-600',
+                activeTextClassName: 'text-white'
               }
-            />
-            <p className="mt-3 text-base text-slate-600 dark:text-slate-300 leading-relaxed">
-              {lang === 'en'
-                ? 'Recognized at national competitions organized by the Ministry of Education (Puspresnas), Telkomsel, PT Adaro Energy, and premier universities.'
-                : 'Diakui dalam berbagai kompetisi nasional oleh Pusat Prestasi Nasional Kemendikbudristek, Telkomsel, PT Adaro Energy, dan universitas terkemuka.'}
-            </p>
-          </div>
+            ]}
+            activeId={filterMedal}
+            onChange={(id) => handleFilterChange(id as 'all' | 'gold' | 'silver' | 'honor')}
+          />
+        </SectionHeader>
 
-          {/* Filter Tabs Placed Directly After Description Text */}
-          <div className="pt-2 flex flex-wrap items-center gap-1.5 p-1 bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 rounded-xl w-fit">
-            <button
-              onClick={() => handleFilterChange('all')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterMedal === 'all'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              {lang === 'en' ? 'All Honors' : 'Semua'}
-            </button>
-            <button
-              onClick={() => handleFilterChange('gold')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterMedal === 'gold'
-                  ? 'bg-amber-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              🥇 {lang === 'en' ? 'Gold Medals' : 'Emas'}
-            </button>
-            <button
-              onClick={() => handleFilterChange('silver')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterMedal === 'silver'
-                  ? 'bg-slate-300 dark:bg-slate-200 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              🥈 {lang === 'en' ? 'Silver Medals' : 'Perak'}
-            </button>
-            <button
-              onClick={() => handleFilterChange('honor')}
-              className={`px-3.5 py-1.5 text-xs font-semibold rounded-lg transition-all cursor-pointer ${
-                filterMedal === 'honor'
-                  ? 'bg-teal-500 text-slate-950 shadow-sm'
-                  : 'text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200'
-              }`}
-            >
-              🏅 {lang === 'en' ? 'Top Talents' : 'Penghargaan Khusus'}
-            </button>
-          </div>
-        </motion.div>
-
-        {/* Award Cards Grid: Rich Media Presentation Matching Projects */}
-        <div className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8">
-          {paginatedAwards.map((award, idx) => (
+        {/* Award Cards Grid: Rich Media Presentation with Staggered Scroll Reveal */}
+        <motion.div
+          key={`${filterMedal}-${currentPage}`}
+          variants={createStaggerContainer(0.1, 0.14)}
+          initial="hidden"
+          whileInView="visible"
+          viewport={SECTION_VIEWPORT}
+          className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
+        >
+          {paginatedAwards.map((award) => (
             <motion.div
               key={award.id}
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.4, delay: Math.min(idx * 0.08, 0.2), ease: [0.16, 1, 0.3, 1] }}
+              variants={staggerItemVariants}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               className={`rounded-3xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-slate-300 dark:hover:border-slate-700 transition-colors overflow-hidden flex flex-col justify-between shadow-md hover:shadow-2xl hover:shadow-teal-500/5 group ${
                 celebratedId === award.id ? 'scale-[1.01]' : ''
@@ -235,7 +225,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
                             }
                           }}
                           className="absolute inset-0 bg-slate-950/75 opacity-0 group-hover/thumb:opacity-100 flex flex-col items-center justify-center text-teal-400 transition-opacity cursor-pointer z-10"
-                          title={lang === 'en' ? 'View Award Document' : 'Lihat Dokumen Penghargaan'}
+                          title={pickLang(lang, 'View Award Document', 'Lihat Dokumen Penghargaan', 'Ödül Belgesini Görüntüle')}
                         >
                           <Eye className="w-5 h-5 drop-shadow" />
                           <span className="text-[9px] font-bold text-white tracking-wider">VIEW</span>
@@ -262,14 +252,23 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
                   {award.highlightProject && (
                     <div className="pt-1">
                       <a
-                        href="#projects"
+                        href="/projects"
+                        onClick={(e) => {
+                          if (onNavigate) {
+                            e.preventDefault();
+                            onNavigate('projects');
+                          }
+                        }}
                         className="inline-flex items-center gap-1.5 text-xs font-semibold text-teal-600 dark:text-teal-400 hover:underline"
                       >
                         <Trophy className="w-3.5 h-3.5" />
                         <span>
-                          {lang === 'en'
-                            ? 'Awarded for Innovation Project (View in Projects)'
-                            : 'Dianugerahkan untuk Proyek Inovasi (Lihat di Seksi Proyek)'}
+                          {pickLang(
+                            lang,
+                            'Awarded for Innovation Project (View in Projects)',
+                            'Dianugerahkan untuk Proyek Inovasi (Lihat di Seksi Proyek)',
+                            'İnovasyon Projesi Ödülü (Projelerde İncele)'
+                          )}
                         </span>
                       </a>
                     </div>
@@ -293,10 +292,10 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
                           )
                         }
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition-all shadow-sm cursor-pointer"
-                        title={lang === 'en' ? 'Show Certificate in PDF Viewer' : 'Buka Sertifikat'}
+                        title={pickLang(lang, 'Show Certificate in PDF Viewer', 'Buka Sertifikat', 'Sertifikayı PDF Olarak Aç')}
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Show Certificate' : 'Lihat Sertifikat'}</span>
+                        <span>{pickLang(lang, 'Show Certificate', 'Lihat Sertifikat', 'Sertifikayı Göster')}</span>
                       </button>
                     ) : (
                       <a
@@ -306,7 +305,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
                         className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-bold transition-all shadow-sm"
                       >
                         <FileText className="w-3.5 h-3.5" />
-                        <span>{lang === 'en' ? 'Show Certificate' : 'Lihat Sertifikat'}</span>
+                        <span>{pickLang(lang, 'Show Certificate', 'Lihat Sertifikat', 'Sertifikayı Göster')}</span>
                       </a>
                     )}
 
@@ -315,10 +314,10 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
                       href={award.certificateUrl || '/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf'}
                       download={`Award_${award.id}_Faiz_Ni_matul_Haq.pdf`}
                       className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold text-slate-700 dark:text-slate-300 transition-colors"
-                      title={lang === 'en' ? 'Download Certificate Document' : 'Unduh Berkas Sertifikat'}
+                      title={pickLang(lang, 'Download Certificate Document', 'Unduh Berkas Sertifikat', 'Sertifika Belgesini İndir')}
                     >
                       <Download className="w-3.5 h-3.5" />
-                      <span>{lang === 'en' ? 'Download' : 'Unduh'}</span>
+                      <span>{pickLang(lang, 'Download', 'Unduh', 'İndir')}</span>
                     </a>
                   </div>
 
@@ -327,16 +326,16 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
                     type="button"
                     onClick={() => triggerConfetti(award.id)}
                     className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-600 dark:text-amber-400 border border-amber-500/30 text-xs font-bold transition-all cursor-pointer"
-                    title={lang === 'en' ? 'Trigger Celebration Confetti' : 'Rayakan Prestasi'}
+                    title={pickLang(lang, 'Trigger Celebration Confetti', 'Rayakan Prestasi', 'Kutlama Konfetisi')}
                   >
                     <Sparkles className="w-3.5 h-3.5" />
-                    <span>{lang === 'en' ? 'Celebrate' : 'Rayakan'}</span>
+                    <span>{pickLang(lang, 'Celebrate', 'Rayakan', 'Kutla')}</span>
                   </button>
                 </div>
               </div>
             </motion.div>
           ))}
-        </div>
+        </motion.div>
 
         {/* Multi-page Pagination Controls */}
         <Pagination
@@ -349,7 +348,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf }) => {
           }}
           totalItems={filteredAwards.length}
           itemsPerPage={ITEMS_PER_PAGE}
-          itemName={{ en: 'honors', id: 'penghargaan' }}
+          itemName={{ en: 'honors', id: 'penghargaan', tr: 'ödül' }}
           lang={lang}
         />
       </div>

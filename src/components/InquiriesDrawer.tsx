@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { X, RefreshCw, Database, Mail, CheckCircle, Clock } from 'lucide-react';
 import { Language } from '../types/portfolio';
+import { pickLang } from '../lib/i18n';
+import { getLocalInquiries } from '../lib/inquiriesStorage';
 
 interface Inquiry {
   id: string;
@@ -28,12 +30,15 @@ export const InquiriesDrawer: React.FC<InquiriesDrawerProps> = ({ isOpen, onClos
     setLoading(true);
     try {
       const res = await fetch('/api/contact/messages');
-      if (res.ok) {
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
         const data = await res.json();
         setInquiries(data.inquiries || []);
+        return;
       }
-    } catch (err) {
-      console.error('Failed to load inquiries:', err);
+      setInquiries(getLocalInquiries());
+    } catch {
+      setInquiries(getLocalInquiries());
     } finally {
       setLoading(false);
     }
@@ -56,7 +61,7 @@ export const InquiriesDrawer: React.FC<InquiriesDrawerProps> = ({ isOpen, onClos
       />
 
       {/* Drawer Card */}
-      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl shadow-black/30 dark:shadow-black/80 overflow-hidden z-10 max-h-[85vh] flex flex-col my-auto">
+      <div className="relative w-full max-w-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-3xl shadow-2xl shadow-black/30 dark:shadow-black/80 overflow-hidden z-10 max-h-[85dvh] flex flex-col my-auto">
         {/* Header */}
         <div className="p-5 sm:p-6 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4 bg-white/90 dark:bg-slate-900/90">
           <div className="flex items-center gap-3">
@@ -65,12 +70,20 @@ export const InquiriesDrawer: React.FC<InquiriesDrawerProps> = ({ isOpen, onClos
             </div>
             <div>
               <h3 className="text-lg font-bold text-slate-900 dark:text-white tracking-tight">
-                {lang === 'en' ? 'Persistent Database Inquiries' : 'Pesan Tersimpan di Database'}
+                {pickLang(
+                  lang,
+                  'Persistent Database Inquiries',
+                  'Pesan Tersimpan di Database',
+                  'Veritabanında Kayıtlı Mesajlar'
+                )}
               </h3>
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                {lang === 'en'
-                  ? 'Real-time database store & email delivery log'
-                  : 'Penyimpanan database & log pengiriman email'}
+                {pickLang(
+                  lang,
+                  'Real-time database store & email delivery log',
+                  'Penyimpanan database & log pengiriman email',
+                  'Gerçek zamanlı veritabanı kaydı ve e-posta iletim günlüğü'
+                )}
               </div>
             </div>
           </div>
@@ -97,7 +110,7 @@ export const InquiriesDrawer: React.FC<InquiriesDrawerProps> = ({ isOpen, onClos
         <div className="p-6 space-y-4 overflow-y-auto">
           {inquiries.length === 0 ? (
             <div className="text-center py-12 text-slate-400 text-sm">
-              {lang === 'en' ? 'No inquiries recorded yet.' : 'Belum ada pesan tersimpan.'}
+              {pickLang(lang, 'No inquiries recorded yet.', 'Belum ada pesan tersimpan.', 'Henüz kayıtlı mesaj bulunmuyor.')}
             </div>
           ) : (
             inquiries.map((inq) => (
@@ -111,7 +124,7 @@ export const InquiriesDrawer: React.FC<InquiriesDrawerProps> = ({ isOpen, onClos
                   </div>
                   <span className="flex items-center gap-1 text-[11px] font-mono text-teal-600 dark:text-teal-400">
                     <CheckCircle className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-                    <span>Notified ({inq.emailSentTo})</span>
+                    <span>{pickLang(lang, 'Notified', 'Terkirim', 'Bildirildi')} ({inq.emailSentTo})</span>
                   </span>
                 </div>
 
@@ -143,7 +156,7 @@ export const InquiriesDrawer: React.FC<InquiriesDrawerProps> = ({ isOpen, onClos
             onClick={onClose}
             className="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-900 dark:text-white text-xs font-semibold cursor-pointer"
           >
-            {lang === 'en' ? 'Close Drawer' : 'Tutup'}
+            {pickLang(lang, 'Close Drawer', 'Tutup', 'Kapat')}
           </button>
         </div>
       </div>

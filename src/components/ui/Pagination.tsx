@@ -1,6 +1,7 @@
 import React from 'react';
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Language } from '../../types/portfolio';
+import { pickLang } from '../../lib/i18n';
 
 export interface PaginationProps {
   currentPage: number;
@@ -11,6 +12,7 @@ export interface PaginationProps {
   itemName?: {
     en: string;
     id: string;
+    tr: string;
   };
   lang?: Language;
 }
@@ -21,7 +23,7 @@ export const Pagination: React.FC<PaginationProps> = ({
   onPageChange,
   totalItems,
   itemsPerPage,
-  itemName = { en: 'items', id: 'item' },
+  itemName = { en: 'items', id: 'item', tr: 'öğe' },
   lang = 'en'
 }) => {
   if (totalPages <= 1) return null;
@@ -39,9 +41,12 @@ export const Pagination: React.FC<PaginationProps> = ({
     <div className="mt-10 pt-6 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4">
       {/* Item range count */}
       <div className="text-xs text-slate-500 dark:text-slate-400 font-mono">
-        {lang === 'en'
-          ? `Showing ${startIdx}–${endIdx} of ${totalItems} ${itemName.en}`
-          : `Menampilkan ${startIdx}–${endIdx} dari ${totalItems} ${itemName.id}`}
+        {pickLang(
+          lang,
+          `Showing ${startIdx}–${endIdx} of ${totalItems} ${itemName.en}`,
+          `Menampilkan ${startIdx}–${endIdx} dari ${totalItems} ${itemName.id}`,
+          `${totalItems} ${itemName.tr} içinden ${startIdx}–${endIdx} gösteriliyor`
+        )}
       </div>
 
       {/* Page controls */}
@@ -51,7 +56,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           onClick={() => onPageChange(currentPage - 1)}
           disabled={currentPage === 1}
           className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
-          aria-label={lang === 'en' ? 'Previous page' : 'Halaman sebelumnya'}
+          aria-label={pickLang(lang, 'Previous page', 'Halaman sebelumnya', 'Önceki sayfa')}
         >
           <ChevronLeft className="w-4 h-4" />
         </button>
@@ -80,7 +85,7 @@ export const Pagination: React.FC<PaginationProps> = ({
           onClick={() => onPageChange(currentPage + 1)}
           disabled={currentPage === totalPages}
           className="p-2 rounded-xl text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white hover:bg-white dark:hover:bg-slate-800 disabled:opacity-30 disabled:cursor-not-allowed transition-all cursor-pointer"
-          aria-label={lang === 'en' ? 'Next page' : 'Halaman berikutnya'}
+          aria-label={pickLang(lang, 'Next page', 'Halaman berikutnya', 'Sonraki sayfa')}
         >
           <ChevronRight className="w-4 h-4" />
         </button>
