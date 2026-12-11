@@ -20,16 +20,18 @@ import {
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Language } from '../types/portfolio';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { PERSONAL_INFO } from '../data/homeData';
 import { useTheme } from '../context/ThemeContext';
 import { LanguageTracker } from './ui/LanguageTracker';
 import { PageId } from '../lib/navigation';
 import { pickLang } from '../lib/i18n';
+import { InfoTooltip } from './ui/Tooltip';
 
 interface NavbarProps {
   lang: Language;
   currentPage: PageId;
   onNavigate: (page: PageId) => void;
+  onPrefetchPage?: (page: PageId) => void;
   onToggleLang: () => void;
   onSelectLang?: (lang: Language) => void;
   onOpenContact?: () => void;
@@ -54,6 +56,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   lang,
   currentPage,
   onNavigate,
+  onPrefetchPage,
   onToggleLang,
   onSelectLang
 }) => {
@@ -131,9 +134,9 @@ export const Navbar: React.FC<NavbarProps> = ({
           label: pickLang(lang, 'Education', 'Pendidikan', 'Eğitim'),
           desc: pickLang(
             lang,
-            'B.Sc. GPA 3.94 & executive tracks',
-            'S.Kel. IPK 3.94 & program eksekutif',
-            'Lisans 3.94 GNO ve yönetici programları'
+            'M.Sc. Mersin Üni (YTB) & B.Sc. GPA 3.94',
+            'M.Sc. Mersin Üni (YTB) & S.Kel. IPK 3.94',
+            'Yüksek Lisans Mersin Üni (YTB) ve 3.94 GNO'
           ),
           icon: <GraduationCap className="w-4 h-4 text-blue-500" />
         },
@@ -141,7 +144,7 @@ export const Navbar: React.FC<NavbarProps> = ({
           pageId: 'skills',
           href: '/skills',
           label: pickLang(lang, 'Skills', 'Keahlian', 'Yetenekler'),
-          desc: 'Power BI, Python, SQL & Cloud',
+          desc: 'Power BI, Python, SQL, Tableau & Cloud',
           icon: <Cpu className="w-4 h-4 text-amber-500" />
         }
       ]
@@ -289,12 +292,13 @@ export const Navbar: React.FC<NavbarProps> = ({
         <a
           href="/"
           onClick={(e) => handlePageSelect('home', e)}
-          className="flex items-center gap-2.5 text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 group min-w-0"
+          className="flex items-center gap-2.5 py-1.5 pr-2 -ml-1 pl-1 rounded-xl text-base sm:text-lg font-bold tracking-tight text-slate-900 dark:text-white whitespace-nowrap shrink-0 group min-w-0 min-h-[44px] lg:min-h-0"
         >
           <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-xl bg-white p-0.5 flex items-center justify-center border border-slate-200 dark:border-slate-700/80 shadow-md shadow-teal-500/10 group-hover:scale-105 transition-transform overflow-hidden shrink-0">
             <img
               src="/assets/aistudio/download_0f65db0a.jpg"
               alt={`${PERSONAL_INFO.name} Logo`}
+              referrerPolicy="no-referrer"
               className="w-full h-full object-contain rounded-lg"
             />
           </div>
@@ -379,6 +383,8 @@ export const Navbar: React.FC<NavbarProps> = ({
                             <a
                               key={item.pageId}
                               href={item.href}
+                              onMouseEnter={() => onPrefetchPage?.(item.pageId)}
+                              onFocus={() => onPrefetchPage?.(item.pageId)}
                               onClick={(e) => handlePageSelect(item.pageId, e)}
                               className={`flex items-start gap-3 p-2.5 rounded-xl transition-colors group/item ${
                                 isItemActive
@@ -430,112 +436,169 @@ export const Navbar: React.FC<NavbarProps> = ({
         </nav>
 
         {/* Zone 3: Responsive Utility & Recruiter Actions */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {/* Persistent Light/Dark Theme Switch */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={theme === 'dark'}
-            onClick={toggleTheme}
-            className="relative inline-flex items-center gap-1.5 p-1 rounded-xl border border-slate-300 dark:border-slate-800 hover:border-teal-500/60 bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 transition-all cursor-pointer shrink-0 shadow-sm"
-            title={
+          <InfoTooltip
+            content={
               theme === 'dark'
                 ? pickLang(
                     lang,
-                    'Dark mode active (saved) — Click to switch to Light',
-                    'Mode Gelap aktif (tersimpan) — Klik untuk beralih ke Terang',
-                    'Karanlık mod aktif (kaydedildi) — Aydınlık moda geçmek için tıklayın'
+                    'Dark mode active — Click to switch to Light theme',
+                    'Mode Gelap aktif — Klik untuk beralih ke mode Terang',
+                    'Karanlık mod aktif — Aydınlık temaya geçmek için tıklayın'
                   )
                 : pickLang(
                     lang,
-                    'Light mode active (saved) — Click to switch to Dark',
-                    'Mode Terang aktif (tersimpan) — Klik untuk beralih ke Gelap',
-                    'Aydınlık mod aktif (kaydedildi) — Karanlık moda geçmek için tıklayın'
+                    'Light mode active — Click to switch to Dark theme',
+                    'Mode Terang aktif — Klik untuk beralih ke mode Gelap',
+                    'Aydınlık mod aktif — Karanlık temaya geçmek için tıklayın'
                   )
             }
-            aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            side="bottom"
           >
-            <span
-              className={`relative z-10 w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                theme === 'light'
-                  ? 'text-amber-500'
-                  : 'text-slate-400 hover:text-slate-200'
-              }`}
+            <motion.button
+              type="button"
+              role="switch"
+              aria-checked={theme === 'dark'}
+              onClick={toggleTheme}
+              whileHover={{ scale: 1.03 }}
+              whileTap={{ scale: 0.94 }}
+              transition={{ type: 'spring', stiffness: 450, damping: 28 }}
+              className="relative inline-flex items-center gap-1.5 px-1.5 py-1.5 lg:p-1 min-h-[44px] lg:min-h-0 rounded-xl border border-slate-300 dark:border-slate-800 hover:border-teal-500/60 bg-slate-100 dark:bg-slate-900/90 text-slate-700 dark:text-slate-300 transition-colors cursor-pointer shrink-0 shadow-sm"
+              aria-label={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
-              {theme === 'light' && (
+              <span
+                className={`relative z-10 w-7 h-7 lg:w-6 lg:h-6 rounded-lg flex items-center justify-center transition-colors ${
+                  theme === 'light'
+                    ? 'text-amber-500'
+                    : 'text-slate-400 hover:text-slate-200'
+                }`}
+              >
+                {theme === 'light' && (
+                  <motion.span
+                    layoutId="themeTogglePill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                    className="absolute inset-0 rounded-lg bg-white shadow-sm -z-10"
+                  />
+                )}
                 <motion.span
-                  layoutId="themeTogglePill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-lg bg-white shadow-sm -z-10"
-                />
-              )}
-              <Sun className="w-3.5 h-3.5" />
-            </span>
-            <span
-              className={`relative z-10 w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                theme === 'dark'
-                  ? 'text-teal-400'
-                  : 'text-slate-400 hover:text-slate-700'
-              }`}
-            >
-              {theme === 'dark' && (
+                  animate={{
+                    rotate: theme === 'light' ? 0 : -45,
+                    scale: theme === 'light' ? 1.08 : 0.88
+                  }}
+                  transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+                  className="inline-flex items-center justify-center"
+                >
+                  <Sun className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+                </motion.span>
+              </span>
+              <span
+                className={`relative z-10 w-7 h-7 lg:w-6 lg:h-6 rounded-lg flex items-center justify-center transition-colors ${
+                  theme === 'dark'
+                    ? 'text-teal-400'
+                    : 'text-slate-400 hover:text-slate-700'
+                }`}
+              >
+                {theme === 'dark' && (
+                  <motion.span
+                    layoutId="themeTogglePill"
+                    transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                    className="absolute inset-0 rounded-lg bg-slate-800 shadow-sm -z-10"
+                  />
+                )}
                 <motion.span
-                  layoutId="themeTogglePill"
-                  transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                  className="absolute inset-0 rounded-lg bg-slate-800 shadow-sm -z-10"
-                />
-              )}
-              <Moon className="w-3.5 h-3.5" />
-            </span>
-            <span className="hidden xl:inline pr-1.5 text-[11px] font-semibold tracking-tight text-slate-700 dark:text-slate-200">
-              {theme === 'dark'
-                ? pickLang(lang, 'Dark', 'Gelap', 'Koyu')
-                : pickLang(lang, 'Light', 'Terang', 'Açık')}
-            </span>
-          </button>
+                  animate={{
+                    rotate: theme === 'dark' ? 0 : 40,
+                    scale: theme === 'dark' ? 1.08 : 0.88
+                  }}
+                  transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+                  className="inline-flex items-center justify-center"
+                >
+                  <Moon className="w-4 h-4 lg:w-3.5 lg:h-3.5" />
+                </motion.span>
+              </span>
+              <span className="hidden xl:inline-flex items-center pr-1.5 min-w-[38px] justify-center overflow-hidden text-[11px] font-semibold tracking-tight text-slate-700 dark:text-slate-200">
+                <AnimatePresence mode="wait" initial={false}>
+                  <motion.span
+                    key={theme}
+                    initial={{ opacity: 0, y: 5 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -5 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                  >
+                    {theme === 'dark'
+                      ? pickLang(lang, 'Dark', 'Gelap', 'Koyu')
+                      : pickLang(lang, 'Light', 'Terang', 'Açık')}
+                  </motion.span>
+                </AnimatePresence>
+              </span>
+            </motion.button>
+          </InfoTooltip>
 
           {/* Language Switcher Dropdown */}
           <LanguageTracker currentLang={lang} onToggle={onToggleLang} onSelectLang={onSelectLang} />
 
           {/* Download Full Portfolio (Browser Print to PDF) Button */}
-          <button
-            type="button"
-            onClick={handlePrintPortfolio}
-            className="hidden md:flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/80 hover:border-teal-500/60 bg-white dark:bg-slate-900/90 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-white transition-all shadow-sm whitespace-nowrap cursor-pointer group shrink-0"
-            title={pickLang(
+          <InfoTooltip
+            content={pickLang(
               lang,
-              'Download Full Portfolio (Print / Save as PDF)',
-              'Unduh Portofolio Lengkap (Cetak / Simpan sebagai PDF)',
-              'Tam Portfolyoyu İndir (Yazdır / PDF Olarak Kaydet)'
+              'Generate printable PDF dossier with Table of Contents header',
+              'Cetak atau simpan portofolio PDF lengkap dengan Daftar Isi',
+              'İçindekiler başlıklı yazdırılabilir PDF portfolyo oluştur'
             )}
+            side="bottom"
           >
-            <Printer className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform shrink-0" />
-            <span className="xl:hidden">PDF</span>
-            <span className="hidden xl:inline">
-              {pickLang(lang, 'Download Full Portfolio', 'Unduh Portofolio PDF', 'Tam Portfolyoyu İndir')}
-            </span>
-          </button>
+            <button
+              type="button"
+              onClick={handlePrintPortfolio}
+              className="hidden md:flex items-center gap-1.5 px-2.5 lg:px-3 py-1.5 rounded-xl border border-slate-300 dark:border-slate-700/80 hover:border-teal-500/60 bg-white dark:bg-slate-900/90 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-white transition-all shadow-sm whitespace-nowrap cursor-pointer group shrink-0"
+              aria-label={pickLang(
+                lang,
+                'Download Full Portfolio (Print / Save as PDF)',
+                'Unduh Portofolio Lengkap (Cetak / Simpan sebagai PDF)',
+                'Tam Portfolyoyu İndir (Yazdır / PDF Olarak Kaydet)'
+              )}
+            >
+              <Printer className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform shrink-0" />
+              <span className="xl:hidden">PDF</span>
+              <span className="hidden xl:inline">
+                {pickLang(lang, 'Download Full Portfolio', 'Unduh Portofolio PDF', 'Tam Portfolyoyu İndir')}
+              </span>
+            </button>
+          </InfoTooltip>
 
           {/* Direct Contact Button (Visible lg+ in header, in drawer below lg) */}
-          <button
-            type="button"
-            onClick={(e) => handlePageSelect('contact', e)}
-            className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm whitespace-nowrap cursor-pointer shrink-0 ${
-              currentPage === 'contact'
-                ? 'bg-teal-400 text-slate-950 ring-2 ring-teal-500/40'
-                : 'bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-teal-500/20'
-            }`}
-            title={pickLang(lang, 'Go to Contact Page', 'Buka Halaman Kontak', 'İletişim Sayfasına Git')}
+          <InfoTooltip
+            content={pickLang(
+              lang,
+              'Open direct inquiry form & verified contact channels',
+              'Buka formulir kontak langsung & saluran terverifikasi',
+              'Doğrudan iletişim formunu ve kanallarını aç'
+            )}
+            side="bottom"
           >
-            <Mail className="w-3.5 h-3.5 shrink-0" />
-            <span>{pickLang(lang, 'Contact', 'Kontak', 'İletişim')}</span>
-          </button>
+            <button
+              type="button"
+              onMouseEnter={() => onPrefetchPage?.('contact')}
+              onFocus={() => onPrefetchPage?.('contact')}
+              onClick={(e) => handlePageSelect('contact', e)}
+              className={`hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all shadow-sm whitespace-nowrap cursor-pointer shrink-0 ${
+                currentPage === 'contact'
+                  ? 'bg-teal-400 text-slate-950 ring-2 ring-teal-500/40'
+                  : 'bg-teal-500 hover:bg-teal-400 text-slate-950 shadow-teal-500/20'
+              }`}
+              aria-label={pickLang(lang, 'Go to Contact Page', 'Buka Halaman Kontak', 'İletişim Sayfasına Git')}
+            >
+              <Mail className="w-3.5 h-3.5 shrink-0" />
+              <span>{pickLang(lang, 'Contact', 'Kontak', 'İletişim')}</span>
+            </button>
+          </InfoTooltip>
 
           {/* Mobile & Tablet Hamburger Button (< 1024px) */}
           <button
             type="button"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-2 rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer shrink-0 transition-colors"
+            className="lg:hidden p-2.5 min-w-[44px] min-h-[44px] inline-flex items-center justify-center rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-slate-700 dark:text-slate-300 hover:text-slate-950 dark:hover:text-white cursor-pointer shrink-0 transition-colors"
             aria-label={mobileMenuOpen ? 'Close Navigation Menu' : 'Open Navigation Menu'}
             aria-expanded={mobileMenuOpen}
             aria-controls="mobile-tablet-submenu"
@@ -556,9 +619,9 @@ export const Navbar: React.FC<NavbarProps> = ({
             transition={{ duration: 0.18, ease: 'easeOut' }}
             className="lg:hidden bg-white/95 dark:bg-slate-950/95 backdrop-blur-xl border-b border-slate-200 dark:border-slate-800 shadow-xl"
           >
-            <div className="max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain px-4 sm:px-6 py-4 space-y-3">
+            <div className="max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain px-4 sm:px-6 py-5 space-y-4">
               {/* Collapsible Vertical Sub-Menu Accordions */}
-              <nav aria-label="Mobile Navigation" className="flex flex-col space-y-2">
+              <nav aria-label="Mobile Navigation" className="flex flex-col space-y-2.5">
                 {navGroups.map((group) => {
                   const isExpanded = Boolean(expandedMobileGroups[group.id]);
                   return (
@@ -570,7 +633,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                         type="button"
                         onClick={() => toggleMobileGroup(group.id)}
                         aria-expanded={isExpanded}
-                        className="w-full px-4 py-3 flex items-center justify-between text-sm font-bold text-slate-900 dark:text-white cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/40 transition-colors"
+                        className="w-full px-4 py-4 min-h-[52px] flex items-center justify-between text-sm font-bold text-slate-900 dark:text-white cursor-pointer hover:bg-slate-100/70 dark:hover:bg-slate-800/40 active:bg-slate-100 dark:active:bg-slate-800/60 transition-colors"
                       >
                         <span className="flex items-center gap-2">
                           <span>{group.label}</span>
@@ -586,22 +649,25 @@ export const Navbar: React.FC<NavbarProps> = ({
                       </button>
 
                       {isExpanded && (
-                        <div className="px-2 pb-2 space-y-1 border-t border-slate-200/70 dark:border-slate-800/70 pt-1.5">
+                        <div className="px-2.5 pb-3 pt-2 space-y-1.5 border-t border-slate-200/70 dark:border-slate-800/70">
                           {group.items.map((item) => {
                             const isItemActive = item.pageId === currentPage;
                             return (
                               <a
                                 key={item.pageId}
                                 href={item.href}
+                                aria-current={isItemActive ? 'page' : undefined}
+                                onMouseEnter={() => onPrefetchPage?.(item.pageId)}
+                                onFocus={() => onPrefetchPage?.(item.pageId)}
                                 onClick={(e) => handlePageSelect(item.pageId, e)}
-                                className={`flex items-center gap-3 px-3 py-2.5 rounded-xl transition-colors ${
+                                className={`flex items-center gap-3.5 px-4 py-3.5 min-h-[56px] rounded-xl transition-colors ${
                                   isItemActive
                                     ? 'bg-teal-50/90 dark:bg-teal-950/35 text-teal-800 dark:text-teal-300'
-                                    : 'hover:bg-white dark:hover:bg-slate-800/80'
+                                    : 'hover:bg-white dark:hover:bg-slate-800/80 active:bg-slate-100 dark:active:bg-slate-800'
                                 }`}
                               >
                                 <div
-                                  className={`p-1.5 rounded-lg border shrink-0 ${
+                                  className={`p-2 rounded-lg border shrink-0 ${
                                     isItemActive
                                       ? 'bg-white dark:bg-slate-900 border-teal-300 dark:border-teal-500/40'
                                       : 'bg-white dark:bg-slate-950 border-slate-200 dark:border-slate-800'
@@ -612,7 +678,7 @@ export const Navbar: React.FC<NavbarProps> = ({
                                 <div className="min-w-0 flex-1">
                                   <div className="flex items-center justify-between gap-2">
                                     <span
-                                      className={`text-xs font-semibold ${
+                                      className={`text-sm sm:text-xs font-semibold ${
                                         isItemActive
                                           ? 'text-teal-700 dark:text-teal-300'
                                           : 'text-slate-900 dark:text-slate-100'
@@ -621,12 +687,12 @@ export const Navbar: React.FC<NavbarProps> = ({
                                       {item.label}
                                     </span>
                                     {isItemActive && (
-                                      <span className="text-[10px] font-mono font-semibold text-teal-600 dark:text-teal-400">
+                                      <span className="text-[11px] font-mono font-semibold text-teal-600 dark:text-teal-400">
                                         {pickLang(lang, 'Current', 'Aktif', 'Mevcut')}
                                       </span>
                                     )}
                                   </div>
-                                  <div className="text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                                  <div className="text-xs sm:text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">
                                     {item.desc}
                                   </div>
                                 </div>
@@ -641,13 +707,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               </nav>
 
               {/* Quick Document Actions */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1">
                 <button
                   type="button"
                   onClick={handlePrintPortfolio}
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border border-teal-500/40 bg-teal-50/70 dark:bg-teal-950/30 text-teal-800 dark:text-teal-200 font-semibold text-xs shadow-sm cursor-pointer hover:border-teal-500 transition-colors"
+                  className="flex items-center justify-center gap-2.5 px-5 py-3.5 min-h-[48px] rounded-xl border border-teal-500/40 bg-teal-50/70 dark:bg-teal-950/30 text-teal-800 dark:text-teal-200 font-semibold text-xs sm:text-sm shadow-sm cursor-pointer hover:border-teal-500 active:scale-[0.99] transition-all"
                 >
-                  <Printer className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
+                  <Printer className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
                   <span>
                     {pickLang(lang, 'Download Full Portfolio (PDF)', 'Unduh Portofolio PDF', 'Tam Portfolyoyu İndir (PDF)')}
                   </span>
@@ -656,44 +722,92 @@ export const Navbar: React.FC<NavbarProps> = ({
                 <button
                   type="button"
                   onClick={(e) => handlePageSelect('contact', e)}
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs shadow-sm cursor-pointer transition-colors"
+                  className="flex items-center justify-center gap-2.5 px-5 py-3.5 min-h-[48px] rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs sm:text-sm shadow-sm cursor-pointer active:scale-[0.99] transition-all"
                 >
-                  <Mail className="w-3.5 h-3.5 shrink-0" />
+                  <Mail className="w-4 h-4 shrink-0" />
                   <span>{pickLang(lang, 'Contact', 'Kontak', 'İletişim')}</span>
                 </button>
               </div>
 
               {/* Drawer Footer: Full LanguageTracker & Persistent Theme Switcher */}
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
-                <LanguageTracker currentLang={lang} onToggle={onToggleLang} onSelectLang={onSelectLang} dropUp />
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+                <LanguageTracker
+                  currentLang={lang}
+                  onToggle={onToggleLang}
+                  onSelectLang={onSelectLang}
+                  dropUp
+                  touchFriendly
+                />
 
-                <button
+                <motion.button
                   type="button"
                   role="switch"
                   aria-checked={theme === 'dark'}
                   onClick={toggleTheme}
-                  className="inline-flex items-center gap-2 p-1 pr-3 rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-xs font-semibold text-slate-700 dark:text-slate-300 cursor-pointer shadow-sm hover:border-teal-500/60 transition-colors"
+                  whileTap={{ scale: 0.96 }}
+                  transition={{ type: 'spring', stiffness: 420, damping: 28 }}
+                  className="inline-flex items-center gap-2.5 px-2 py-1.5 pr-4 min-h-[46px] rounded-xl border border-slate-300 dark:border-slate-800 bg-slate-100 dark:bg-slate-900 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-300 cursor-pointer shadow-sm hover:border-teal-500/60 transition-colors"
                 >
                   <span
-                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                      theme === 'light' ? 'bg-white text-amber-500 shadow-sm' : 'text-slate-500'
+                    className={`relative z-10 w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                      theme === 'light' ? 'text-amber-500' : 'text-slate-500'
                     }`}
                   >
-                    <Sun className="w-3.5 h-3.5" />
+                    {theme === 'light' && (
+                      <motion.span
+                        layoutId="mobileThemeTogglePill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                        className="absolute inset-0 rounded-lg bg-white shadow-sm -z-10"
+                      />
+                    )}
+                    <motion.span
+                      animate={{
+                        rotate: theme === 'light' ? 0 : -45,
+                        scale: theme === 'light' ? 1.08 : 0.88
+                      }}
+                      transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Sun className="w-4 h-4" />
+                    </motion.span>
                   </span>
                   <span
-                    className={`w-6 h-6 rounded-lg flex items-center justify-center transition-colors ${
-                      theme === 'dark' ? 'bg-slate-800 text-teal-400 shadow-sm' : 'text-slate-400'
+                    className={`relative z-10 w-8 h-8 rounded-lg flex items-center justify-center transition-colors ${
+                      theme === 'dark' ? 'text-teal-400' : 'text-slate-400'
                     }`}
                   >
-                    <Moon className="w-3.5 h-3.5" />
+                    {theme === 'dark' && (
+                      <motion.span
+                        layoutId="mobileThemeTogglePill"
+                        transition={{ type: 'spring', stiffness: 380, damping: 28 }}
+                        className="absolute inset-0 rounded-lg bg-slate-800 shadow-sm -z-10"
+                      />
+                    )}
+                    <motion.span
+                      animate={{
+                        rotate: theme === 'dark' ? 0 : 40,
+                        scale: theme === 'dark' ? 1.08 : 0.88
+                      }}
+                      transition={{ type: 'spring', stiffness: 340, damping: 22 }}
+                      className="inline-flex items-center justify-center"
+                    >
+                      <Moon className="w-4 h-4" />
+                    </motion.span>
                   </span>
-                  <span>
-                    {theme === 'dark'
-                      ? pickLang(lang, 'Dark Mode', 'Mode Gelap', 'Karanlık Mod')
-                      : pickLang(lang, 'Light Mode', 'Mode Terang', 'Aydınlık Mod')}
-                  </span>
-                </button>
+                  <AnimatePresence mode="wait" initial={false}>
+                    <motion.span
+                      key={theme}
+                      initial={{ opacity: 0, y: 4 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      exit={{ opacity: 0, y: -4 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                    >
+                      {theme === 'dark'
+                        ? pickLang(lang, 'Dark Mode', 'Mode Gelap', 'Karanlık Mod')
+                        : pickLang(lang, 'Light Mode', 'Mode Terang', 'Aydınlık Mod')}
+                    </motion.span>
+                  </AnimatePresence>
+                </motion.button>
               </div>
             </div>
           </motion.div>

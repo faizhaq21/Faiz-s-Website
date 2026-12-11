@@ -1,15 +1,5 @@
 import { Language } from '../types/portfolio';
-import {
-  CREDLY_BADGES,
-  PUBLICATIONS,
-  PROJECTS,
-  AWARDS,
-  EXPERIENCES,
-  EDUCATION_DATA,
-  ACTIVITIES_DATA,
-  LINKEDIN_RECOMMENDATIONS,
-  REFERENCES
-} from '../data/portfolioData';
+import { PORTFOLIO_SECTION_COUNTS } from '../data/homeData';
 
 export type PageId =
   | 'home'
@@ -69,14 +59,14 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Eğitim'
     },
     shortDesc: {
-      en: 'Summa Cum Laude B.Sc., Kampus Merdeka & executive tracks',
-      id: 'S.Kel. Summa Cum Laude, Kampus Merdeka & program eksekutif',
-      tr: 'Yüksek Onur Lisans (3.94/4.00) ve yönetici eğitim programları'
+      en: 'M.Sc. Mersin Üni (YTB Scholar), Summa Cum Laude B.Sc. & IPB tracks',
+      id: 'M.Sc. Mersin Üni (Beasiswa YTB), S.Kel. IPK 3.94 & program eksekutif',
+      tr: 'Mersin Üni Yüksek Lisans (YTB), Yüksek Onur Lisans (3.94) ve programlar'
     },
     highlightStat: {
-      en: `${EDUCATION_DATA.length} Tracks · GPA 3.94`,
-      id: `${EDUCATION_DATA.length} Program · IPK 3.94`,
-      tr: `${EDUCATION_DATA.length} Program · GNO 3.94`
+      en: `${PORTFOLIO_SECTION_COUNTS.education} Tracks · GPA 3.94`,
+      id: `${PORTFOLIO_SECTION_COUNTS.education} Program · IPK 3.94`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.education} Program · GNO 3.94`
     },
     accent: 'blue'
   },
@@ -118,9 +108,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Etkileşimli BI panoları, tahminleme modelleri ve Ar-Ge projeleri'
     },
     highlightStat: {
-      en: `${PROJECTS.length} Case Studies`,
-      id: `${PROJECTS.length} Studi Kasus`,
-      tr: `${PROJECTS.length} Vaka Çalışması`
+      en: `${PORTFOLIO_SECTION_COUNTS.projects} Case Studies`,
+      id: `${PORTFOLIO_SECTION_COUNTS.projects} Studi Kasus`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.projects} Vaka Çalışması`
     },
     accent: 'teal'
   },
@@ -140,9 +130,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Microsoft PL-300, AWS, PMI rozetleri ve bilimsel yayınlar'
     },
     highlightStat: {
-      en: `${CREDLY_BADGES.length} Badges · ${PUBLICATIONS.length} Papers`,
-      id: `${CREDLY_BADGES.length} Lencana · ${PUBLICATIONS.length} Riset`,
-      tr: `${CREDLY_BADGES.length} Rozet · ${PUBLICATIONS.length} Yayın`
+      en: `${PORTFOLIO_SECTION_COUNTS.badges} Badges · ${PORTFOLIO_SECTION_COUNTS.publications} Papers`,
+      id: `${PORTFOLIO_SECTION_COUNTS.badges} Lencana · ${PORTFOLIO_SECTION_COUNTS.publications} Riset`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.badges} Rozet · ${PORTFOLIO_SECTION_COUNTS.publications} Yayın`
     },
     accent: 'blue'
   },
@@ -162,9 +152,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Ulusal altın madalyalar, En İyi Yetenek ve başarı bursları'
     },
     highlightStat: {
-      en: `${AWARDS.length} Honors`,
-      id: `${AWARDS.length} Penghargaan`,
-      tr: `${AWARDS.length} Ödül`
+      en: `${PORTFOLIO_SECTION_COUNTS.awards} Honors`,
+      id: `${PORTFOLIO_SECTION_COUNTS.awards} Penghargaan`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.awards} Ödül`
     },
     accent: 'amber'
   },
@@ -184,9 +174,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Veri analisti deneyimleri, BRIN araştırmaları ve liderlik rolleri'
     },
     highlightStat: {
-      en: `${EXPERIENCES.length} Roles`,
-      id: `${EXPERIENCES.length} Posisi`,
-      tr: `${EXPERIENCES.length} Pozisyon`
+      en: `${PORTFOLIO_SECTION_COUNTS.experiences} Roles`,
+      id: `${PORTFOLIO_SECTION_COUNTS.experiences} Posisi`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.experiences} Pozisyon`
     },
     accent: 'teal'
   },
@@ -206,9 +196,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Mentorluk, atölyeler, laboratuvar asistanlığı ve topluluklar'
     },
     highlightStat: {
-      en: `${ACTIVITIES_DATA.length} Programs`,
-      id: `${ACTIVITIES_DATA.length} Kegiatan`,
-      tr: `${ACTIVITIES_DATA.length} Program`
+      en: `${PORTFOLIO_SECTION_COUNTS.activities} Programs`,
+      id: `${PORTFOLIO_SECTION_COUNTS.activities} Kegiatan`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.activities} Program`
     },
     accent: 'emerald'
   },
@@ -228,9 +218,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Yöneticilerden ve mentorlardan doğrulanmış LinkedIn referansları'
     },
     highlightStat: {
-      en: `${LINKEDIN_RECOMMENDATIONS.length} Testimonials`,
-      id: `${LINKEDIN_RECOMMENDATIONS.length} Testimoni`,
-      tr: `${LINKEDIN_RECOMMENDATIONS.length} Referans`
+      en: `${PORTFOLIO_SECTION_COUNTS.recommendations} Testimonials`,
+      id: `${PORTFOLIO_SECTION_COUNTS.recommendations} Testimoni`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.recommendations} Referans`
     },
     accent: 'indigo'
   },
@@ -250,9 +240,9 @@ export const PORTFOLIO_PAGES: PageRouteMeta[] = [
       tr: 'Görüşmeye hazır akademik danışmanlar ve kurumsal yöneticiler'
     },
     highlightStat: {
-      en: `${REFERENCES.length} Referees`,
-      id: `${REFERENCES.length} Referensi`,
-      tr: `${REFERENCES.length} Kişi`
+      en: `${PORTFOLIO_SECTION_COUNTS.references} Referees`,
+      id: `${PORTFOLIO_SECTION_COUNTS.references} Referensi`,
+      tr: `${PORTFOLIO_SECTION_COUNTS.references} Kişi`
     },
     accent: 'amber'
   },
@@ -284,6 +274,32 @@ export function getPageMeta(pageId: PageId): PageRouteMeta {
   return PORTFOLIO_PAGES.find((p) => p.id === pageId) || PORTFOLIO_PAGES[0];
 }
 
+export function getProjectPath(projectId: string): string {
+  return `/projects/${encodeURIComponent(projectId)}`;
+}
+
+export function resolveProjectIdFromLocation(pathname: string, hash: string, search = ''): string | null {
+  const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath.startsWith('/projects/')) {
+    const slug = normalizedPath.slice('/projects/'.length).trim();
+    return slug ? decodeURIComponent(slug) : null;
+  }
+
+  if (search) {
+    const params = new URLSearchParams(search);
+    const queryProject = params.get('project')?.trim();
+    if (queryProject) return queryProject;
+  }
+
+  const cleanHash = hash.replace(/^#/, '').trim();
+  if (cleanHash.startsWith('project-')) {
+    const hashProject = cleanHash.slice('project-'.length).trim();
+    return hashProject || null;
+  }
+
+  return null;
+}
+
 export function resolvePageFromLocation(pathname: string, hash: string): PageId {
   const cleanHash = hash.replace(/^#/, '').toLowerCase();
   const hashMap: Record<string, PageId> = {
@@ -305,11 +321,19 @@ export function resolvePageFromLocation(pathname: string, hash: string): PageId 
     contact: 'contact'
   };
 
+  if (cleanHash.startsWith('project-')) {
+    return 'projects';
+  }
+
   if (cleanHash && hashMap[cleanHash]) {
     return hashMap[cleanHash];
   }
 
   const normalizedPath = pathname.replace(/\/+$/, '') || '/';
+  if (normalizedPath.startsWith('/projects/')) {
+    return 'projects';
+  }
+
   const matched = PORTFOLIO_PAGES.find((p) => p.path === normalizedPath);
   if (matched) return matched.id;
 

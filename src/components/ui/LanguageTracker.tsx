@@ -10,6 +10,7 @@ export interface LanguageTrackerProps {
   className?: string;
   compact?: boolean;
   dropUp?: boolean;
+  touchFriendly?: boolean;
 }
 
 const LANGUAGE_OPTIONS: Array<{
@@ -27,10 +28,22 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
   onSelectLang,
   onToggle,
   className = '',
-  dropUp = false
+  dropUp = false,
+  touchFriendly = false
 }) => {
   const [open, setOpen] = useState(false);
+  const [justSwitched, setJustSwitched] = useState(false);
+  const prevLangRef = useRef<Language>(currentLang);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (prevLangRef.current !== currentLang) {
+      prevLangRef.current = currentLang;
+      setJustSwitched(true);
+      const timer = window.setTimeout(() => setJustSwitched(false), 380);
+      return () => window.clearTimeout(timer);
+    }
+  }, [currentLang]);
 
   useEffect(() => {
     const handleClickOutside = (event: PointerEvent) => {
@@ -71,11 +84,21 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
             onToggle();
           }
         }}
-        whileHover={{ scale: 1.03 }}
-        whileTap={{ scale: 0.96 }}
+        animate={
+          justSwitched
+            ? { scale: [1, 1.08, 1], rotate: [0, -6, 4, 0] }
+            : { scale: 1, rotate: 0 }
+        }
+        transition={{ duration: 0.36, ease: [0.22, 1, 0.36, 1] }}
+        whileHover={{ scale: 1.05 }}
+        whileTap={{ scale: 0.92, rotate: -6 }}
         aria-expanded={open}
         aria-haspopup="listbox"
-        className="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 hover:border-teal-500/60 text-xs font-semibold text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer shadow-sm [perspective:400px]"
+        className={`inline-flex items-center gap-1.5 rounded-xl bg-slate-100 dark:bg-slate-900 border border-slate-300 dark:border-slate-800 hover:border-teal-500/60 text-xs font-semibold text-slate-900 dark:text-white hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer shadow-sm ${
+          touchFriendly
+            ? 'px-4 py-2.5 min-h-[46px] text-sm sm:text-xs'
+            : 'px-3 py-2 lg:py-1.5 min-h-[44px] lg:min-h-0'
+        }`}
         title={
           currentLang === 'tr'
             ? 'Dil Seç (EN / ID / TR)'
@@ -86,8 +109,8 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
         aria-label="Select Portfolio Language"
       >
         <motion.span
-          animate={{ rotate: rotateAngle }}
-          transition={{ type: 'spring', stiffness: 260, damping: 20 }}
+          animate={{ rotate: rotateAngle, scale: justSwitched ? 1.16 : 1 }}
+          transition={{ type: 'spring', stiffness: 300, damping: 18 }}
           className="flex items-center justify-center shrink-0"
         >
           <Globe className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
@@ -97,10 +120,10 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
           <AnimatePresence mode="wait" initial={false}>
             <motion.span
               key={currentLang}
-              initial={{ rotateX: -90, opacity: 0, y: -4 }}
-              animate={{ rotateX: 0, opacity: 1, y: 0 }}
-              exit={{ rotateX: 90, opacity: 0, y: 4 }}
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              initial={{ scale: 0.65, rotate: -24, opacity: 0 }}
+              animate={{ scale: 1, rotate: 0, opacity: 1 }}
+              exit={{ scale: 0.65, rotate: 24, opacity: 0 }}
+              transition={{ type: 'spring', stiffness: 420, damping: 24 }}
               style={{ transformOrigin: 'center center' }}
               className="uppercase font-mono font-bold tracking-wider inline-block"
             >
@@ -110,11 +133,17 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
         </span>
 
         {onSelectLang && (
-          <ChevronDown
-            className={`w-3 h-3 text-slate-400 transition-transform duration-200 ${
-              open ? 'rotate-180 text-teal-500' : ''
-            }`}
-          />
+          <motion.span
+            animate={{ rotate: open ? 180 : 0 }}
+            transition={{ duration: 0.2, ease: 'easeOut' }}
+            className="inline-flex items-center justify-center"
+          >
+            <ChevronDown
+              className={`w-3 h-3 transition-colors ${
+                open ? 'text-teal-500' : 'text-slate-400'
+              }`}
+            />
+          </motion.span>
         )}
       </motion.button>
 
@@ -127,7 +156,7 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: dropUp ? 4 : -4, scale: 0.97 }}
             transition={{ duration: 0.14, ease: 'easeOut' }}
-            className={`absolute ${dropUp ? 'bottom-full mb-2 left-0' : 'top-full mt-2 right-0'} w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-900/15 dark:shadow-black/60 p-1.5 z-50`}
+            className={`absolute ${dropUp ? 'bottom-full mb-2 left-0' : 'top-full mt-2 right-0'} w-52 sm:w-48 rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-2xl shadow-slate-900/15 dark:shadow-black/60 p-2 lg:p-1.5 space-y-1 lg:space-y-0.5 z-50`}
           >
             {LANGUAGE_OPTIONS.map((option) => {
               const isSelected = currentLang === option.code;
@@ -138,7 +167,7 @@ export const LanguageTracker: React.FC<LanguageTrackerProps> = ({
                   role="option"
                   aria-selected={isSelected}
                   onClick={() => handleChoose(option.code)}
-                  className={`w-full flex items-center justify-between gap-2 px-3 py-2 rounded-xl text-xs transition-colors cursor-pointer ${
+                  className={`w-full flex items-center justify-between gap-2.5 px-3.5 py-3 lg:px-3 lg:py-2 min-h-[46px] lg:min-h-0 rounded-xl text-sm lg:text-xs transition-colors cursor-pointer ${
                     isSelected
                       ? 'bg-teal-50 dark:bg-teal-950/40 text-teal-700 dark:text-teal-300 font-bold'
                       : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800/80 font-medium'

@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { BookOpen, Copy, Check, Award, FileText, ChevronRight, Sparkles, ExternalLink, Microscope, X } from 'lucide-react';
+import { BookOpen, Copy, Check, Award, FileText, ChevronRight, X } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Language, PublicationItem } from '../types/portfolio';
 import { PUBLICATIONS, PERSONAL_INFO } from '../data/portfolioData';
-import { Pagination } from './ui/Pagination';
+import { Pagination, DEFAULT_ITEMS_PER_PAGE } from './ui/Pagination';
 import { SectionHeader } from './ui/SectionHeader';
 import { AnimatedTabBar } from './ui/AnimatedTabBar';
 import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
@@ -20,7 +20,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
   const [copiedCitationId, setCopiedCitationId] = useState<string | null>(null);
   const [selectedPub, setSelectedPub] = useState<PublicationItem | null>(null);
 
-  const ITEMS_PER_PAGE = 2;
+  const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
 
   const handleCategoryChange = (catId: string) => {
     setActiveCategory(catId);
@@ -28,21 +28,66 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
   };
 
   const categories = [
-    { id: 'all', label: pickLang(lang, 'All Publications', 'Semua Publikasi', 'Tüm Yayınlar') },
-    { id: 'marine-spatial', label: pickLang(lang, 'Marine & Spatial Ecology', 'Ekologi Spasial Maritim', 'Deniz ve Mekânsal Ekoloji') },
-    { id: 'health-tech', label: pickLang(lang, 'Health Tech & Algorithms', 'Algoritma & Kesehatan', 'Sağlık Teknolojisi ve Algoritmalar') },
-    { id: 'policy-sdg', label: pickLang(lang, 'Food Security & SDGs', 'Ketahanan Pangan & SDGs', 'Gıda Güvenliği ve Sürdürülebilirlik') },
-    { id: 'social-analytics', label: pickLang(lang, 'Social & Demographics', 'Sosio-Demografi', 'Sosyal ve Demografik Analiz') },
+    {
+      id: 'all',
+      label: pickLang(lang, 'All Publications', 'Semua Publikasi', 'Tüm Yayınlar'),
+      tooltip: pickLang(
+        lang,
+        'Display every academic thesis paper, health algorithm essay & policy study.',
+        'Tampilkan semua makalah skripsi, algoritma kesehatan & kajian kebijakan.',
+        'Tüm akademik tez çalışmalarını, sağlık algoritması makalelerini ve analizleri göster.'
+      )
+    },
+    {
+      id: 'marine-spatial',
+      label: pickLang(lang, 'Marine & Spatial Ecology', 'Ekologi Spasial Maritim', 'Deniz ve Mekânsal Ekoloji'),
+      tooltip: pickLang(
+        lang,
+        'Filter GIS (ArcGIS/QGIS) & SST (Sea Surface Temperature) oceanographic research.',
+        'Filter riset oseanografi berbasis SIG (ArcGIS/QGIS) & suhu permukaan laut.',
+        'CBS (ArcGIS/QGIS) ve Deniz Yüzey Sıcaklığı (SST) oşinografi araştırmalarını filtrele.'
+      )
+    },
+    {
+      id: 'health-tech',
+      label: pickLang(lang, 'Health Tech & Algorithms', 'Algoritma & Kesehatan', 'Sağlık Teknolojisi ve Algoritmalar'),
+      tooltip: pickLang(
+        lang,
+        'Filter quantitative health-tech prediction studies including glycemic forecasting.',
+        'Filter riset algoritma prediksi kesehatan termasuk pemodelan beban glikemik.',
+        'Glisemik tahminleme dâhil nicel sağlık teknolojisi çalışmalarını filtrele.'
+      )
+    },
+    {
+      id: 'policy-sdg',
+      label: pickLang(lang, 'Food Security & SDGs', 'Ketahanan Pangan & SDGs', 'Gıda Güvenliği ve Sürdürülebilirlik'),
+      tooltip: pickLang(
+        lang,
+        'Filter SDG (Sustainable Development Goals) & national food security policy analyses.',
+        'Filter kajian ketahanan pangan nasional & pencapaian SDGs.',
+        'SDG (Sürdürülebilir Kalkınma Amaçları) ve ulusal gıda güvenliği analizlerini filtrele.'
+      )
+    },
+    {
+      id: 'social-analytics',
+      label: pickLang(lang, 'Social & Demographics', 'Sosio-Demografi', 'Sosyal ve Demografik Analiz'),
+      tooltip: pickLang(
+        lang,
+        'Filter demographic survey modeling & socioeconomic research papers.',
+        'Filter makalah pemodelan survei demografi & riset sosial-ekonomi.',
+        'Demografik anket modellemesi ve sosyoekonomik araştırma makalelerini filtrele.'
+      )
+    }
   ];
 
   const filteredPubs = activeCategory === 'all'
     ? PUBLICATIONS
     : PUBLICATIONS.filter((p) => p.category === activeCategory);
 
-  const totalPages = Math.ceil(filteredPubs.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredPubs.length / itemsPerPage);
   const paginatedPubs = filteredPubs.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   const handleCopyCitation = (pub: PublicationItem, e: React.MouseEvent) => {
@@ -90,6 +135,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
           key={`${activeCategory}-${currentPage}`}
           variants={createStaggerContainer(0.1, 0.14)}
           initial="hidden"
+          animate={currentPage > 1 ? 'visible' : undefined}
           whileInView="visible"
           viewport={SECTION_VIEWPORT}
           className="mt-10 space-y-6"
@@ -223,7 +269,7 @@ export const Publications: React.FC<PublicationsProps> = ({ lang, onOpenPdf }) =
             if (elem) elem.scrollIntoView({ behavior: 'smooth' });
           }}
           totalItems={filteredPubs.length}
-          itemsPerPage={ITEMS_PER_PAGE}
+          itemsPerPage={itemsPerPage}
           itemName={{ en: 'publications', id: 'publikasi', tr: 'yayın' }}
           lang={lang}
         />

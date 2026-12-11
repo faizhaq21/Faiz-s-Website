@@ -13,10 +13,18 @@ export interface LocalizedList {
 }
 
 export type ProjectAnalyticsCategory =
+  | 'power-bi'
+  | 'sql'
   | 'data-visualization'
   | 'machine-learning'
-  | 'power-bi'
   | 'spatial-iot';
+
+export type ProjectIndustryCategory =
+  | 'enterprise-bi'
+  | 'healthcare'
+  | 'maritime-defense'
+  | 'sme-commerce'
+  | 'smart-safety';
 
 export interface ProjectItem {
   id: string;
@@ -24,6 +32,8 @@ export interface ProjectItem {
   subtitle: LocalizedText;
   category: 'data-bi' | 'iot-ai' | 'marine-ar';
   analyticsCategories: ProjectAnalyticsCategory[];
+  industry: ProjectIndustryCategory;
+  industryLabel: LocalizedText;
   categoryLabel: LocalizedText;
   awardBadge?: {
     en: string;
@@ -47,7 +57,7 @@ export interface ProjectItem {
 export interface CredlyBadge {
   id: string;
   title: string;
-  issuer: 'Microsoft' | 'AWS' | 'Adobe' | 'PMI' | 'Coursera & Others';
+  issuer: 'Microsoft' | 'AWS' | 'Adobe' | 'PMI' | 'Cisco' | 'Coursera & Others';
   credlyId: string;
   issueDate: string;
   badgeUrl: string;

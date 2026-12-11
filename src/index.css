@@ -19,10 +19,49 @@
     font-family: var(--font-display);
   }
 
+  .dark body {
+    letter-spacing: 0.006em;
+  }
+
   section[id],
   #credentials-section {
     scroll-margin-top: 5.5rem;
   }
+}
+
+/* Architectural hairline coordinate backdrop (subtle, crisp light & dark support) */
+.bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(15, 23, 42, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(15, 23, 42, 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+.dark .bg-editorial-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.055) 1px, transparent 1px);
+}
+
+/* Smooth GPU-composited capability ribbon marquee */
+@keyframes marquee-scroll {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  100% {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.animate-capability-marquee {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 38s linear infinite;
+  will-change: transform;
+}
+
+.animate-capability-marquee:hover {
+  animation-play-state: paused;
 }
 
 /* Custom scrollbar */
@@ -83,31 +122,18 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .skeleton-shimmer::after {
+  .skeleton-shimmer::after,
+  .animate-capability-marquee {
     animation: none;
+  }
+  .skeleton-shimmer::after {
     display: none;
   }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 0.01ms !important;
-  }
 }
 
-/* Subtle Light/Dark Theme Cross-Fade Transition */
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: 300ms;
-  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-html.theme-transitioning,
-html.theme-transitioning *,
-html.theme-transitioning *::before,
-html.theme-transitioning *::after {
-  transition-property: background-color, border-color, color, fill, stroke, box-shadow !important;
-  transition-duration: 280ms !important;
-  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
+/* Print-only Table of Contents (hidden on screen, revealed in @media print) */
+.print-toc {
+  display: none;
 }
 
 /* Print Media Query: Optimizes portfolio layout for physical printing & PDF generation */
@@ -170,6 +196,114 @@ html.theme-transitioning *::after {
     transform: none !important;
     animation: none !important;
     transition: none !important;
+  }
+
+  /* ── Printed PDF Top Header & Table of Contents ── */
+  main > .print-toc {
+    display: block !important;
+    margin: 0 0 1rem 0 !important;
+    padding: 0.75rem 0.95rem !important;
+    border: 1.5px solid #0f766e !important;
+    border-radius: 0.35rem !important;
+    background: #f8fafc !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  main > .print-toc .print-toc-identity {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 1rem !important;
+    padding-bottom: 0.45rem !important;
+    margin-bottom: 0.5rem !important;
+    border-bottom: 1.5px solid #0f766e !important;
+  }
+
+  main > .print-toc .print-toc-name {
+    font-family: var(--font-display) !important;
+    font-size: 13pt !important;
+    font-weight: 800 !important;
+    color: #0f172a !important;
+    letter-spacing: -0.01em !important;
+  }
+
+  main > .print-toc .print-toc-contact {
+    font-family: var(--font-mono) !important;
+    font-size: 8.5pt !important;
+    color: #334155 !important;
+    white-space: nowrap !important;
+  }
+
+  main > .print-toc .print-toc-header {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 0.75rem !important;
+    margin-bottom: 0.4rem !important;
+  }
+
+  main > .print-toc .print-toc-title {
+    font-family: var(--font-display) !important;
+    font-size: 10pt !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    color: #0f766e !important;
+    margin: 0 !important;
+  }
+
+  main > .print-toc .print-toc-active-note {
+    font-family: var(--font-mono) !important;
+    font-size: 8pt !important;
+    color: #475569 !important;
+  }
+
+  main > .print-toc .print-toc-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 0.2rem 1.25rem !important;
+    list-style: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+
+  main > .print-toc .print-toc-item {
+    display: flex !important;
+    align-items: baseline !important;
+    justify-content: space-between !important;
+    gap: 0.5rem !important;
+    padding: 0.14rem 0 !important;
+    border-bottom: 1px dotted #cbd5e1 !important;
+    font-size: 8.5pt !important;
+    color: #1e293b !important;
+  }
+
+  main > .print-toc .print-toc-item[data-active='true'] {
+    color: #0f766e !important;
+    font-weight: 700 !important;
+    border-bottom-color: #0f766e !important;
+  }
+
+  main > .print-toc .print-toc-item-label {
+    display: inline-flex !important;
+    align-items: baseline !important;
+    gap: 0.35rem !important;
+    min-width: 0 !important;
+  }
+
+  main > .print-toc .print-toc-item-num {
+    font-family: var(--font-mono) !important;
+    font-size: 8pt !important;
+    font-weight: 700 !important;
+    color: #0f766e !important;
+  }
+
+  main > .print-toc .print-toc-item-stat {
+    font-family: var(--font-mono) !important;
+    font-size: 7.5pt !important;
+    color: #475569 !important;
+    white-space: nowrap !important;
   }
 
   section {

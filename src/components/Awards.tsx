@@ -1,10 +1,10 @@
 import React, { useState } from 'react';
-import { Award, Trophy, Medal, Star, Sparkles, MapPin, Calendar, FileText, Download, ExternalLink, Eye } from 'lucide-react';
+import { Trophy, Medal, Star, Sparkles, MapPin, Calendar, FileText, Download, Eye } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { motion } from 'motion/react';
-import { Language, AwardItem } from '../types/portfolio';
+import { Language } from '../types/portfolio';
 import { AWARDS } from '../data/portfolioData';
-import { Pagination } from './ui/Pagination';
+import { Pagination, DEFAULT_ITEMS_PER_PAGE } from './ui/Pagination';
 import { SectionHeader } from './ui/SectionHeader';
 import { CertificateCardPreview } from './ui/CertificateCardPreview';
 import { AnimatedTabBar } from './ui/AnimatedTabBar';
@@ -23,7 +23,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [celebratedId, setCelebratedId] = useState<string | null>(null);
 
-  const ITEMS_PER_PAGE = 4;
+  const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
 
   const handleFilterChange = (medal: 'all' | 'gold' | 'silver' | 'honor') => {
     setFilterMedal(medal);
@@ -36,10 +36,10 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
       ? AWARDS.filter((a) => a.medal === 'honor' || a.medal === 'finalist')
       : AWARDS.filter((a) => a.medal === filterMedal);
 
-  const totalPages = Math.ceil(filteredAwards.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredAwards.length / itemsPerPage);
   const paginatedAwards = filteredAwards.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   const triggerConfetti = (awardId: string) => {
@@ -61,22 +61,22 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
     switch (medal) {
       case 'gold':
         return (
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-amber-300 text-xs font-bold">
-            <Trophy className="w-3.5 h-3.5 text-amber-400" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-500/12 border border-amber-500/35 text-amber-800 dark:text-amber-300 text-xs font-bold">
+            <Trophy className="w-3.5 h-3.5 text-amber-600 dark:text-amber-400 shrink-0" />
             <span>{pickLang(lang, 'Gold Medal', 'Medali Emas', 'Altın Madalya')}</span>
           </div>
         );
       case 'silver':
         return (
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-400/10 border border-slate-400/30 text-slate-200 text-xs font-bold">
-            <Medal className="w-3.5 h-3.5 text-slate-300" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-slate-200/75 dark:bg-slate-400/15 border border-slate-300 dark:border-slate-400/35 text-slate-800 dark:text-slate-200 text-xs font-bold">
+            <Medal className="w-3.5 h-3.5 text-slate-600 dark:text-slate-300 shrink-0" />
             <span>{pickLang(lang, 'Silver Medal', 'Medali Perak', 'Gümüş Madalya')}</span>
           </div>
         );
       default:
         return (
-          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500/10 border border-teal-500/30 text-teal-300 text-xs font-bold">
-            <Star className="w-3.5 h-3.5 text-teal-400" />
+          <div className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-teal-500/12 border border-teal-500/35 text-teal-800 dark:text-teal-300 text-xs font-bold">
+            <Star className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
             <span>{pickLang(lang, 'National Honor', 'Prestasi Nasional', 'Ulusal Onur Ödülü')}</span>
           </div>
         );
@@ -113,24 +113,51 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
               {
                 id: 'all',
                 label: pickLang(lang, 'All Honors', 'Semua', 'Tümü'),
+                tooltip: pickLang(
+                  lang,
+                  'Display all national medals, scholarships, and competition awards.',
+                  'Tampilkan seluruh medali nasional, beasiswa, dan penghargaan kompetisi.',
+                  'Tüm ulusal madalyaları, bursları ve yarışma derecelerini göster.'
+                ),
                 activePillClassName: 'bg-amber-500',
                 activeTextClassName: 'text-slate-950'
               },
               {
                 id: 'gold',
-                label: `🥇 ${pickLang(lang, 'Gold Medals', 'Emas', 'Altın Madalya')}`,
+                label: pickLang(lang, 'Gold Medals', 'Emas', 'Altın Madalya'),
+                icon: <Trophy className="w-3.5 h-3.5" />,
+                tooltip: pickLang(
+                  lang,
+                  'Filter 1st Place & Gold Medal honors including Puspresnas KKCTBN.',
+                  'Filter Juara 1 & Medali Emas termasuk Puspresnas KKCTBN.',
+                  'Puspresnas KKCTBN dâhil 1.’lik ve Altın Madalya ödüllerini filtrele.'
+                ),
                 activePillClassName: 'bg-amber-500',
                 activeTextClassName: 'text-slate-950'
               },
               {
                 id: 'silver',
-                label: `🥈 ${pickLang(lang, 'Silver Medals', 'Perak', 'Gümüş Madalya')}`,
+                label: pickLang(lang, 'Silver Medals', 'Perak', 'Gümüş Madalya'),
+                icon: <Medal className="w-3.5 h-3.5" />,
+                tooltip: pickLang(
+                  lang,
+                  'Filter Silver Medal & 2nd Place national competition honors.',
+                  'Filter Medali Perak & Juara 2 kompetisi tingkat nasional.',
+                  'Ulusal yarışmalardaki Gümüş Madalya ve 2.’lik derecelerini filtrele.'
+                ),
                 activePillClassName: 'bg-slate-300 dark:bg-slate-200',
                 activeTextClassName: 'text-slate-950'
               },
               {
                 id: 'honor',
-                label: `🏅 ${pickLang(lang, 'Top Talents', 'Penghargaan Khusus', 'Özel Ödüller')}`,
+                label: pickLang(lang, 'Top Talents', 'Penghargaan Khusus', 'Özel Ödüller'),
+                icon: <Star className="w-3.5 h-3.5" />,
+                tooltip: pickLang(
+                  lang,
+                  'Filter special distinctions such as Telkomsel Best Talent & Runner-Up awards.',
+                  'Filter penghargaan khusus seperti Telkomsel Best Talent & Juara Harapan.',
+                  'Telkomsel En İyi Yetenek ve özel başarı derecelerini filtrele.'
+                ),
                 activePillClassName: 'bg-teal-600',
                 activeTextClassName: 'text-white'
               }
@@ -145,6 +172,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
           key={`${filterMedal}-${currentPage}`}
           variants={createStaggerContainer(0.1, 0.14)}
           initial="hidden"
+          animate={currentPage > 1 ? 'visible' : undefined}
           whileInView="visible"
           viewport={SECTION_VIEWPORT}
           className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
@@ -210,6 +238,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
                           alt={award.title[lang]}
                           className="w-full h-full object-contain filter drop-shadow-sm group-hover/thumb:scale-110 transition-transform duration-300"
                           loading="lazy"
+                          referrerPolicy="no-referrer"
                         />
                         {/* Overlay 'View' icon */}
                         <button
@@ -347,7 +376,7 @@ export const Awards: React.FC<AwardsProps> = ({ lang, onOpenPdf, onNavigate }) =
             if (elem) elem.scrollIntoView({ behavior: 'smooth' });
           }}
           totalItems={filteredAwards.length}
-          itemsPerPage={ITEMS_PER_PAGE}
+          itemsPerPage={itemsPerPage}
           itemName={{ en: 'honors', id: 'penghargaan', tr: 'ödül' }}
           lang={lang}
         />

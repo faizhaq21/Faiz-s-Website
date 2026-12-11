@@ -68,25 +68,48 @@ function saveDbInquiries(inquiries: ContactInquiry[]) {
   }
 }
 
+const SERVER_EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+
+function cleanServerString(input: unknown, maxLen: number, preserveNewlines = false): string {
+  const raw = typeof input === 'string' ? input : '';
+  const stripped = raw.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '');
+  const normalized = preserveNewlines ? stripped.replace(/\r\n/g, '\n').trim() : stripped.replace(/[\r\n]+/g, ' ').trim();
+  return normalized.slice(0, maxLen);
+}
+
 // Contact API - Store data & dispatch email notification to Faiz
 app.post('/api/contact', (req, res) => {
-  const { name, email, subject, category, message } = req.body;
+  const { name, email, subject, category, message, website } = req.body ?? {};
 
-  if (!name || !email || !message) {
+  // Reject automated honeypot submissions silently or with 400
+  if (typeof website === 'string' && website.trim().length > 0) {
     return res.status(400).json({
       success: false,
-      error: 'Name, email, and message are required fields.'
+      error: 'Invalid inquiry payload.'
+    });
+  }
+
+  const cleanName = cleanServerString(name, 100);
+  const cleanEmail = cleanServerString(email, 160).toLowerCase();
+  const cleanSubject = cleanServerString(subject, 150) || 'Portfolio Inquiry';
+  const cleanCategory = cleanServerString(category, 80) || 'General Inquiry';
+  const cleanMessage = cleanServerString(message, 2000, true);
+
+  if (cleanName.length < 2 || !SERVER_EMAIL_RE.test(cleanEmail) || cleanMessage.length < 10) {
+    return res.status(400).json({
+      success: false,
+      error: 'Please provide a valid name (min 2 chars), email address, and message (min 10 chars).'
     });
   }
 
   const inquiries = getDbInquiries();
   const newInquiry: ContactInquiry = {
     id: `inq-${Date.now()}-${Math.random().toString(36).substring(2, 7)}`,
-    name: String(name).trim(),
-    email: String(email).trim(),
-    subject: subject ? String(subject).trim() : 'Portfolio Inquiry',
-    category: category ? String(category).trim() : 'General Inquiry',
-    message: String(message).trim(),
+    name: cleanName,
+    email: cleanEmail,
+    subject: cleanSubject,
+    category: cleanCategory,
+    message: cleanMessage,
     createdAt: new Date().toISOString(),
     status: 'notified',
     emailSentTo: 'fnimatulhaq@gmail.com'

@@ -2,119 +2,13 @@ import { CredlyBadge, AwardItem, ProjectItem, ExperienceItem, SkillCategory, Pub
 import projectDiabetesImg from '../assets/images/project_diabetes_helper_1794297067196.jpg';
 import projectMarinePatrolImg from '../assets/images/project_marine_patrol_boat_1794297067839.jpg';
 import projectPowerBiImg from '../assets/images/project_powerbi_dashboard_1794297069020.jpg';
+import projectSubmarineImg from '../assets/images/autonomous_submarine_sonar_1796982254887.jpg';
+import projectAi4ImpactImg from '../assets/images/ai4impact_commerce_assistant_1796982254984.jpg';
+import projectNatorImg from '../assets/images/nator_emergency_telemetry_1796982255569.jpg';
+import projectFishubImg from '../assets/images/fishub_satellite_oceanography_1796982255175.jpg';
+import projectDiabetesVisionImg from '../assets/images/diabetes_vision_nutrition_1796982255983.jpg';
 
-export const PERSONAL_INFO = {
-  name: "Faiz Ni'matul Haq",
-  titles: {
-    en: [
-      "Data Analytics Enthusiast",
-      "Certified Power BI Data Analyst",
-      "Best Talent Indonesia Next",
-      "Marine Science to Tech Innovator"
-    ],
-    id: [
-      "Data Analytics Enthusiast",
-      "Certified Power BI Data Analyst",
-      "Best Talent Indonesia Next",
-      "Marine Science to Tech Innovator"
-    ],
-    tr: [
-      "Veri Analitiği Uzmanı",
-      "Sertifikalı Power BI Veri Analisti",
-      "Best Talent Indonesia Next",
-      "Deniz Bilimlerinden Teknoloji İnovasyonuna"
-    ]
-  },
-  gpa: "3.94 / 4.00",
-  university: "Universitas Brawijaya",
-  degree: "Bachelor of Science in Fisheries & Marine Science",
-  email: "fnimatulhaq@gmail.com",
-  linkedin: "https://www.linkedin.com/in/faiz-ni-matul-haq-1a0451188/",
-  credly: "https://www.credly.com/users/faiz-ni-matul-haq",
-  cvPath: "/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf",
-  heroPortrait: "/assets/aistudio/ed4d6bf0-a3c7-4e3e-a30b-8f876799884c_ff0fae0a.png"
-};
-
-export const TRANSITION_STORY = {
-  en: {
-    title: "Bridging Marine Ecological Sciences and Enterprise Data Analytics",
-    lead: "How mathematical precision in oceanographic modeling inspired an ambition for high-impact business intelligence and predictive decision-making.",
-    paragraphs: [
-      "Graduating from Universitas Brawijaya with a 3.94 / 4.00 GPA (Summa Cum Laude), I initially investigated ocean dynamics, spatial marine ecosystems, and multivariate environmental datasets. Working with satellite telemetry, bathymetric layers, and biological sampling demanded rigorous data hygiene, statistical variance modeling, and reproducible pipelines.",
-      "Recognizing that enterprise organizations face analogous complexities—noisy data streams, unstructured consumer signals, and multi-layered operational silos—I pivoted my focus toward Enterprise Business Intelligence, Python data engineering, and SQL analytics. This analytical background allows me to dissect complex business problems from foundational first principles.",
-      "Today, as a Microsoft Certified Power BI Data Analyst (PL-300) and Azure certified practitioner, I synthesize advanced DAX data modeling, machine learning algorithms, and compelling executive reporting to translate raw datasets into measurable revenue gains and operational clarity."
-    ],
-    keyPillars: [
-      {
-        title: "Academic Rigor",
-        stat: "GPA 3.94",
-        desc: "Graduated top of class in Marine Science, grounding my work in quantitative statistics and research ethics."
-      },
-      {
-        title: "Certified Mastery",
-        stat: "10+ Global Badges",
-        desc: "Validated credentials from Microsoft (PL-300, DP-900, AZ-900), AWS, PMI, and Adobe on Credly."
-      },
-      {
-        title: "Proven Innovation",
-        stat: "8+ National Honors",
-        desc: "Gold and Silver medals in national competitions organized by Puspresnas and premier Indonesian universities."
-      }
-    ]
-  },
-  id: {
-    title: "Menjembatani Ilmu Kelautan & Analisis Data Perusahaan",
-    lead: "Bagaimana ketelitian matematis dalam pemodelan oseanografi menginspirasi dedikasi tinggi pada business intelligence dan pengambilan keputusan berbasis data.",
-    paragraphs: [
-      "Lulus dari Universitas Brawijaya dengan IPK 3.94 / 4.00, saya awalnya meneliti dinamika kelautan, ekosistem spasial maritim, serta dataset lingkungan multivariat. Mengolah telemetri satelit, lapisan batimetri, dan sampling biologi menuntut kebersihan data yang ketat, pemodelan varians statistik, dan pipeline yang dapat direproduksi.",
-      "Menyadari bahwa industri dan perusahaan menghadapi kompleksitas serupa—aliran data bervolume tinggi, sinyal perilaku konsumen yang tidak terstruktur, serta silo operasional—saya memfokuskan keahlian pada Enterprise Business Intelligence, Python data engineering, dan SQL analytics. Fondasi sains analitis ini memungkinkan saya membedah masalah bisnis dari prinsip dasar yang kokoh.",
-      "Kini, sebagai Microsoft Certified Power BI Data Analyst (PL-300) dan Azure certified practitioner, saya menggabungkan pemodelan data DAX tingkat lanjut, algoritma machine learning, dan visualisasi eksekutif yang mengubah tumpukan data menjadi efisiensi operasional dan pertumbuhan terukur."
-    ],
-    keyPillars: [
-      {
-        title: "Keunggulan Akademik",
-        stat: "IPK 3.94",
-        desc: "Lulusan terbaik Fakultas Perikanan & Ilmu Kelautan dengan fondasi statistik kuantitatif yang kuat."
-      },
-      {
-        title: "Sertifikasi Global",
-        stat: "10+ Lencana Credly",
-        desc: "Tervalidasi secara internasional oleh Microsoft (PL-300, DP-900, AZ-900), AWS, PMI, dan Adobe."
-      },
-      {
-        title: "Inovasi Teruji",
-        stat: "8+ Medali Nasional",
-        desc: "Meraih Medali Emas & Perak kompetisi nasional oleh Puspresnas Kemendikbudristek dan universitas ternama."
-      }
-    ]
-  },
-  tr: {
-    title: "Deniz Bilimleri ile Kurumsal Veri Analitiği Arasında Köprü Kurmak",
-    lead: "Oşinografik modellemedeki matematiksel titizliğin, yüksek etkili iş zekâsı ve öngörücü karar alma tutkusuna nasıl dönüştüğü.",
-    paragraphs: [
-      "Universitas Brawijaya'dan 3.94 / 4.00 genel not ortalamasıyla (Yüksek Onur / Summa Cum Laude) mezun olduktan sonra ilk olarak okyanus dinamikleri, mekânsal deniz ekosistemleri ve çok değişkenli çevre veri setleri üzerine çalıştım. Uydu telemetrisi, batimetri katmanları ve biyolojik örneklemelerle çalışmak; sıkı veri hijyeni, istatistiksel varyans modellemesi ve tekrarlanabilir veri hatları gerektiriyordu.",
-      "Kurumsal şirketlerin de benzer karmaşıklıklarla—gürültülü veri akışları, yapılandırılmamış müşteri sinyalleri ve çok katmanlı operasyonel silolarla—karşılaştığını fark ederek odağımı Kurumsal İş Zekâsı (BI), Python veri mühendisliği ve SQL analitiğine yönelttim. Bu bilimsel analitik altyapı, karmaşık iş problemlerini temel ilkelerden başlayarak çözmemi sağlıyor.",
-      "Bugün Microsoft Certified Power BI Data Analyst (PL-300) ve Azure sertifikalı bir uzman olarak; ileri düzey DAX veri modelleme, makine öğrenmesi algoritmaları ve yönetici raporlamasını bir araya getirerek ham verileri ölçülebilir gelir artışına ve operasyonel netliğe dönüştürüyorum."
-    ],
-    keyPillars: [
-      {
-        title: "Akademik Disiplin",
-        stat: "GNO 3.94",
-        desc: "Deniz Bilimleri bölüm birincisi olarak nicel istatistik ve araştırma etiğine dayalı sağlam bir temel."
-      },
-      {
-        title: "Küresel Sertifikalar",
-        stat: "10+ Küresel Rozet",
-        desc: "Credly üzerinde Microsoft (PL-300, DP-900, AZ-900), AWS, PMI ve Adobe tarafından doğrulanmış yetkinlikler."
-      },
-      {
-        title: "Kanıtlanmış İnovasyon",
-        stat: "8+ Ulusal Ödül",
-        desc: "Puspresnas ve Endonezya'nın önde gelen üniversiteleri tarafından düzenlenen yarışmalarda Altın ve Gümüş madalyalar."
-      }
-    ]
-  }
-};
+export { PERSONAL_INFO, TRANSITION_STORY } from './homeData';
 
 export const PROJECTS: ProjectItem[] = [
   {
@@ -131,6 +25,12 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: "data-bi",
     analyticsCategories: ["machine-learning", "data-visualization"],
+    industry: "healthcare",
+    industryLabel: {
+      en: "Healthcare",
+      id: "Kesehatan",
+      tr: "Sağlık"
+    },
     categoryLabel: {
       en: "Data Science & Healthcare",
       id: "Sains Data & Kesehatan",
@@ -184,6 +84,12 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: "marine-ar",
     analyticsCategories: ["data-visualization", "spatial-iot"],
+    industry: "maritime-defense",
+    industryLabel: {
+      en: "Maritime & Defense",
+      id: "Maritim & Pertahanan",
+      tr: "Denizcilik ve Savunma"
+    },
     categoryLabel: {
       en: "Maritime Tech & 3D AR",
       id: "Teknologi Maritim & AR",
@@ -236,7 +142,13 @@ export const PROJECTS: ProjectItem[] = [
       tr: "Sertifikalı Power BI Veri Analisti (PL-300) Vaka Çalışması"
     },
     category: "data-bi",
-    analyticsCategories: ["power-bi", "data-visualization"],
+    analyticsCategories: ["power-bi", "sql", "data-visualization"],
+    industry: "enterprise-bi",
+    industryLabel: {
+      en: "Enterprise & Operations",
+      id: "Korporasi & Operasional",
+      tr: "Kurumsal ve Operasyon"
+    },
     categoryLabel: {
       en: "Business Intelligence & DAX",
       id: "Business Intelligence & DAX",
@@ -290,6 +202,12 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: "marine-ar",
     analyticsCategories: ["spatial-iot"],
+    industry: "maritime-defense",
+    industryLabel: {
+      en: "Maritime & Defense",
+      id: "Maritim & Pertahanan",
+      tr: "Denizcilik ve Savunma"
+    },
     categoryLabel: {
       en: "Robotics & Marine Defense",
       id: "Robotika & Pertahanan Laut",
@@ -301,7 +219,7 @@ export const PROJECTS: ProjectItem[] = [
       tr: "Ulusal Derece · KKCTBN 2021",
       type: "honor"
     },
-    image: projectMarinePatrolImg,
+    image: projectSubmarineImg,
     summary: {
       en: "Autonomous underwater vehicle (AUV) telemetry and hull modeling designed to conduct covert bathymetric mapping and acoustic tracking in deep maritime trenches.",
       id: "Pengembangan telemetri wahana bawah air otonom (AUV) dan pemodelan lambung kapal selam untuk pemetaan batimetri dan pelacakan akustik bawah laut.",
@@ -343,6 +261,12 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: "iot-ai",
     analyticsCategories: ["machine-learning"],
+    industry: "sme-commerce",
+    industryLabel: {
+      en: "SME & Commerce",
+      id: "UMKM & Niaga",
+      tr: "KOBİ ve Ticaret"
+    },
     categoryLabel: {
       en: "Conversational AI & Analytics",
       id: "AI Percakapan & Analisis",
@@ -354,7 +278,7 @@ export const PROJECTS: ProjectItem[] = [
       tr: "Gümüş Madalya · Ai4Impact 2022",
       type: "silver"
     },
-    image: projectDiabetesImg,
+    image: projectAi4ImpactImg,
     summary: {
       en: "An NLP-driven conversational AI assistant providing automated 24/7 customer interaction, inventory queries, and sales pattern analytics for Indonesian small business owners.",
       id: "Asisten AI percakapan berbasis NLP untuk otomatisasi layanan pelanggan 24/7, pengecekan inventaris, serta analitik pola transaksi bagi pelaku UMKM.",
@@ -396,6 +320,12 @@ export const PROJECTS: ProjectItem[] = [
     },
     category: "iot-ai",
     analyticsCategories: ["spatial-iot"],
+    industry: "smart-safety",
+    industryLabel: {
+      en: "Emergency & Safety",
+      id: "Keselamatan & Darurat",
+      tr: "Acil Durum ve Güvenlik"
+    },
     categoryLabel: {
       en: "IoT & Emergency Response",
       id: "IoT & Sistem Darurat",
@@ -407,7 +337,7 @@ export const PROJECTS: ProjectItem[] = [
       tr: "En İyi Takım · Khatulistiwa 5",
       type: "honor"
     },
-    image: projectMarinePatrolImg,
+    image: projectNatorImg,
     summary: {
       en: "An IoT-enabled indoor navigation and sensor beacon network guiding both trapped victims and firefighters through dense smoke and fire corridors.",
       id: "Jaringan suar navigasi IoT dalam ruangan untuk memandu korban terjebak dan tim pemadam kebakaran menembus asap tebal serta lorong darurat.",
@@ -433,6 +363,118 @@ export const PROJECTS: ProjectItem[] = [
       { label: { en: "Recognition", id: "Penghargaan", tr: "Ödül" }, value: "Best Team" },
       { label: { en: "Telemetry", id: "Sensor", tr: "Telemetri" }, value: "Temp & Gas" },
       { label: { en: "Algorithm", id: "Algoritma", tr: "Algoritma" }, value: "Safest Path" }
+    ]
+  },
+  {
+    id: "fishub",
+    title: {
+      en: "FISHUB (Fisheries HUB) · Satellite & AI Fishing Companion",
+      id: "FISHUB (Fisheries HUB) · Aplikasi Nelayan Berbasis Satelit & AI",
+      tr: "FISHUB (Fisheries HUB) · Uydu ve Yapay Zekâ Balıkçılık Uygulaması"
+    },
+    subtitle: {
+      en: "Remote Sensing, Cloud Computing & AI Fishery Platform (Oct – Dec 2023)",
+      id: "Integrasi Penginderaan Jauh Satelit, Cloud & AI Perikanan (Okt – Des 2023)",
+      tr: "Uydu Uzaktan Algılama, Bulut ve Yapay Zekâ Balıkçılık Platformu (Eki – Ara 2023)"
+    },
+    category: "marine-ar",
+    analyticsCategories: ["machine-learning", "spatial-iot", "data-visualization"],
+    industry: "maritime-defense",
+    industryLabel: {
+      en: "Marine & Fisheries Tech",
+      id: "Teknologi Kelautan & Perikanan",
+      tr: "Denizcilik ve Balıkçılık Teknolojisi"
+    },
+    categoryLabel: {
+      en: "Remote Sensing & Cloud AI",
+      id: "Penginderaan Jauh & Cloud AI",
+      tr: "Uzaktan Algılama ve Bulut YZ"
+    },
+    image: projectFishubImg,
+    summary: {
+      en: "Mobile application designed to simplify fishing operations and direct fishery product marketing for coastal fishermen using a smartphone, powered by satellite remote sensing imagery, cloud computing, and AI recommendations.",
+      id: "Aplikasi smartphone yang memudahkan nelayan dalam menentukan zona tangkap potensial dan memasarkan hasil perikanan melalui integrasi citra satelit penginderaan jauh, cloud computing, dan rekomendasi AI.",
+      tr: "Akıllı telefon üzerinden balıkçıların avlanma faaliyetlerini ve deniz ürünleri pazarlamasını kolaylaştıran; uydu uzaktan algılama görüntüleri, bulut bilişim ve yapay zekâ önerilerini birleştiren mobil uygulama."
+    },
+    problem: {
+      en: "Small-scale fishermen often face high fuel expenditure searching for productive fishing grounds and rely on fragmented middlemen when pricing and distributing daily catches.",
+      id: "Nelayan skala kecil kerap menanggung biaya bahan bakar tinggi saat mencari zona tangkap produktif dan bergantung pada rantai distribusi panjang dalam memasarkan hasil tangkapan.",
+      tr: "Küçük ölçekli balıkçılar verimli av sahalarını ararken yüksek yakıt maliyetleriyle karşılaşmakta ve günlük avların fiyatlandırılmasında parçalı aracılara bağımlı kalmaktadır."
+    },
+    solution: {
+      en: "Integrated satellite oceanographic imagery ingestion with cloud-hosted AI recommendation scoring and a direct mobile catch marketplace accessible on standard smartphones.",
+      id: "Mengintegrasikan pemrosesan citra satelit oseanografi dengan mesin rekomendasi AI berbasis cloud serta fitur pemasaran hasil tangkapan langsung dalam satu aplikasi seluler.",
+      tr: "Uydu oşinografik görüntü işleme altyapısı, bulut tabanlı yapay zekâ öneri puanlaması ve standart akıllı telefonlardan erişilebilen doğrudan ürün pazaryeri ile birleştirildi."
+    },
+    impact: {
+      en: "Bridged marine fisheries domain knowledge with scalable cloud and AI architectures to empower sustainable catch efficiency and transparent market access.",
+      id: "Memadukan keilmuan perikanan tangkap dengan arsitektur cloud dan AI untuk mendorong efisiensi penangkapan ikan berkelanjutan serta akses pasar yang lebih adil.",
+      tr: "Sürdürülebilir av verimliliğini ve şeffaf pazar erişimini desteklemek için balıkçılık bilimi uzmanlığını ölçeklenebilir bulut ve yapay zekâ mimarileriyle buluşturdu."
+    },
+    tags: ["Satellite Imagery", "Remote Sensing", "Cloud Computing", "AI Recommendations", "Fisheries Tech"],
+    metrics: [
+      { label: { en: "Timeline", id: "Periode", tr: "Dönem" }, value: "Oct – Dec 2023" },
+      { label: { en: "Core Stack", id: "Teknologi", tr: "Teknoloji" }, value: "Satellite + AI" },
+      { label: { en: "Platform", id: "Platform", tr: "Platform" }, value: "Mobile Cloud" }
+    ]
+  },
+  {
+    id: "diabetes-vision-ai",
+    title: {
+      en: "Diabetes Vision · Food Photo Carbohydrate & Risk Analyzer",
+      id: "Diabetes Vision · Analisis Foto Makanan & Risiko Gula Darah",
+      tr: "Diabetes Vision · Fotoğrafla Karbonhidrat ve Diyabet Risk Analizi"
+    },
+    subtitle: {
+      en: "Skilvul Innovation Challenge x Microsoft TalentaAI Cycle 2",
+      id: "Proyek Akhir Skilvul x Microsoft TalentaAI Cycle 2",
+      tr: "Skilvul x Microsoft TalentaAI 2. Dönem İnovasyon Projesi"
+    },
+    category: "iot-ai",
+    analyticsCategories: ["machine-learning", "data-visualization"],
+    industry: "healthcare",
+    industryLabel: {
+      en: "Healthcare",
+      id: "Kesehatan",
+      tr: "Sağlık"
+    },
+    categoryLabel: {
+      en: "Computer Vision & Health AI",
+      id: "Computer Vision & AI Kesehatan",
+      tr: "Bilgisayarlı Görü ve Sağlık YZ"
+    },
+    awardBadge: {
+      en: "Skilvul x Microsoft TalentaAI",
+      id: "Skilvul x Microsoft TalentaAI",
+      tr: "Skilvul x Microsoft TalentaAI",
+      type: "honor"
+    },
+    image: projectDiabetesVisionImg,
+    summary: {
+      en: "Built during the 6-month Skilvul x Microsoft TalentaAI program: users upload meal photos and the system detects carbohydrate, sugar, and nutritional profiles to assess diabetic suitability and risk.",
+      id: "Dikembangkan dalam program 6 bulan Skilvul x Microsoft TalentaAI: pengguna mengunggah foto makanan untuk mendeteksi kandungan karbohidrat, gula, dan nilai gizi guna merekomendasikan kelayakan konsumsi bagi penderita diabetes.",
+      tr: "6 aylık Skilvul x Microsoft TalentaAI programı kapsamında geliştirildi: kullanıcıların yüklediği yemek fotoğraflarından karbonhidrat, şeker ve besin değerlerini algılayarak diyabetik risk ve uygunluk önerisi sunar."
+    },
+    problem: {
+      en: "Manually estimating hidden sugars and carbohydrate loads in everyday meals is error-prone for people managing diabetes daily.",
+      id: "Menghitung kadar gula dan karbohidrat tersembunyi secara manual pada makanan sehari-hari sulit dilakukan secara konsisten oleh penyandang diabetes.",
+      tr: "Günlük öğünlerdeki gizli şeker ve karbonhidrat yükünü manuel olarak tahmin etmek diyabet hastaları için yüksek hata payı taşır."
+    },
+    solution: {
+      en: "Combined Python data science pipelines, food image recognition, and nutritional risk scoring to return instant suitability guidance from uploaded meal snapshots.",
+      id: "Menggabungkan pipeline Python data science, pengenalan citra makanan, dan skoring risiko nutrisi untuk menghasilkan rekomendasi konsumsi secara instan dari unggahan foto.",
+      tr: "Yüklenen öğün fotoğraflarından anlık uygunluk rehberliği üretmek için Python veri bilimi hatları, yemek görüntü tanıma ve besin risk puanlaması birleştirildi."
+    },
+    impact: {
+      en: "Delivered full working prototype, live demo, and executive pitch presentation across Python, Data Science, AI, and Cybersecurity tracks.",
+      id: "Menghasilkan prototipe terintegrasi, demo langsung, dan materi pitching komprehensif lintas modul Python, Data Science, AI, dan Keamanan Siber.",
+      tr: "Python, Veri Bilimi, Yapay Zekâ ve Siber Güvenlik modülleri boyunca çalışan prototip, canlı demo ve yatırımcı sunumu teslim edildi."
+    },
+    tags: ["Python", "Computer Vision", "Data Science", "Microsoft TalentaAI", "Nutritional Analytics"],
+    metrics: [
+      { label: { en: "Program", id: "Program", tr: "Program" }, value: "TalentaAI C2" },
+      { label: { en: "Input Modality", id: "Input", tr: "Girdi" }, value: "Meal Photo" },
+      { label: { en: "Output", id: "Keluaran", tr: "Çıktı" }, value: "Carb & Sugar Risk" }
     ]
   }
 ];
@@ -630,6 +672,22 @@ export const CREDLY_BADGES: CredlyBadge[] = [
     skills: ["Data Auditing", "Array Formulas", "Statistical Analysis", "Lookup Functions"],
     thumbnailUrl: "/assets/badges/badge-excel-expert.svg",
     imageUrl: "/assets/badges/badge-excel-expert.svg"
+  },
+  {
+    id: "cisco-intro-ds",
+    title: "Introduction to Data Science",
+    issuer: "Cisco",
+    credlyId: "CISCO-DS-2026",
+    issueDate: "Feb 2026",
+    badgeUrl: "https://www.linkedin.com/in/faiz-ni-matul-haq-1a0451188/details/certifications/",
+    level: "Verified Credential",
+    description: {
+      en: "Cisco Networking Academy certification validating end-to-end data science principles, data collection and cleaning workflows, ethical governance, and analytical storytelling.",
+      id: "Sertifikasi Cisco Networking Academy yang memvalidasi prinsip sains data menyeluruh, alur pengumpulan dan pembersihan data, tata kelola etis, dan komunikasi analitik.",
+      tr: "Uçtan uca veri bilimi ilkelerini, veri toplama ve temizleme iş akışlarını, etik yönetişimi ve analitik hikâyeleştirmeyi doğrulayan Cisco Networking Academy sertifikası."
+    },
+    skills: ["Data Science", "Data Governance", "Analytics Lifecycle", "Predictive Insights"],
+    featured: true
   }
 ];
 
@@ -834,29 +892,29 @@ export const AWARDS: AwardItem[] = [
 export const EXPERIENCES: ExperienceItem[] = [
   {
     role: {
-      en: "Data Analyst",
-      id: "Analis Data",
-      tr: "Veri Analisti"
+      en: "Analyst (Remote · Freelance)",
+      id: "Analyst (Pekerja Lepas · Jarak Jauh)",
+      tr: "Analist (Uzaktan · Serbest)"
     },
     organization: "NoLimit Indonesia",
-    period: "Jan 2024 – Jul 2024",
-    location: "Cirebon, Indonesia (Hybrid)",
+    period: "Jan 2024 – Present",
+    location: "Indonesia (Remote)",
     type: "Industry Experience",
     achievements: {
       en: [
-        "Monitored and identified real-time brand crises and trending issues across major social media platforms.",
-        "Engineered automated data cleaning and transformation pipelines from multi-channel social APIs to ensure dataset integrity.",
-        "Synthesized executive analytical reports and delivered presentations to the Data Analyst Manager, driving strategic enterprise decision-making."
+        "Identified brand crises and emerging issues across major social media platforms through structured online media monitoring.",
+        "Gathered data from diverse sources and executed data cleaning and processing pipelines to guarantee accuracy and availability.",
+        "Created detailed analytical reports and presented findings directly to the Data Analyst Manager to facilitate strategic planning."
       ],
       id: [
-        "Memantau dan mengidentifikasi krisis merek serta isu tren di berbagai platform media sosial secara real-time.",
-        "Mengembangkan pipeline pembersihan dan transformasi data dari berbagai API media sosial untuk akurasi data analitik.",
-        "Menyusun laporan analitik komprehensif dan mempresentasikannya kepada Data Analyst Manager guna mendukung keputusan strategis."
+        "Mengidentifikasi krisis merek serta isu tren di berbagai platform media sosial melalui pemantauan media daring.",
+        "Mengumpulkan data dari berbagai sumber serta melakukan pembersihan dan pemrosesan data untuk menjaga akurasi analisis.",
+        "Menyusun laporan analitik terperinci dan mempresentasikan temuan kepada Data Analyst Manager untuk mendukung perencanaan strategis."
       ],
       tr: [
-        "Başlıca sosyal medya platformlarında marka krizlerini ve yükselen trendleri gerçek zamanlı olarak izleyip tespit etti.",
-        "Veri bütünlüğünü sağlamak için çok kanallı sosyal API'lerden otomatik veri temizleme ve dönüştürme hatları (pipeline) geliştirdi.",
-        "Veri Analitiği Yöneticisi'ne yönetici özet raporları sunarak kurumsal stratejik karar alma süreçlerine doğrudan yön verdi."
+        "Çevrimiçi medya izleme aracılığıyla başlıca sosyal medya platformlarındaki marka krizlerini ve yükselen konuları tespit etti.",
+        "Çeşitli kaynaklardan veri toplayarak doğruluk ve erişilebilirliği sağlamak üzere veri temizleme ve işleme süreçlerini yürüttü.",
+        "Stratejik planlamayı desteklemek için ayrıntılı analitik raporlar hazırlayıp bulguları doğrudan Veri Analisti Yöneticisine sundu."
       ]
     }
   },
@@ -997,6 +1055,34 @@ export const EXPERIENCES: ExperienceItem[] = [
         "Bölgedeki üniversite bursiyerleri için haftalık eğitim ve gelişim oturumlarını koordine etti.",
         "Kurumsal sosyal sorumluluk yönetimi için burs dağıtım kayıtlarını takip etti ve dönemsel ilerleme raporları hazırladı.",
         "Katılımcı gelişimini ve liderlik çıktılarını belgeleyen kapsamlı değerlendirme raporları sundu."
+      ]
+    }
+  },
+  {
+    role: {
+      en: "Program Manager (Intern)",
+      id: "Program Manager (Magang)",
+      tr: "Program Yöneticisi (Stajyer)"
+    },
+    organization: "Salam Ganesha",
+    period: "Jan 2023 – Jul 2023",
+    location: "Indonesia (Remote)",
+    type: "Leadership & Community",
+    achievements: {
+      en: [
+        "Conducted research on program participants to identify key community challenges, learning gaps, and program needs.",
+        "Developed internal and external program communications, driving a 25% increase in audience engagement.",
+        "Managed end-to-end training across 12 Zoom sessions and learning tools (+30% participant satisfaction) and delivered 6 monthly evaluation reports."
+      ],
+      id: [
+        "Melakukan riset terhadap peserta program untuk memetakan tantangan komunitas dan kebutuhan pembelajaran utama.",
+        "Merancang komunikasi program internal dan eksternal yang berhasil meningkatkan keterlibatan audiens sebesar 25%.",
+        "Mengelola rangkaian pelatihan penuh melalui 12 sesi Zoom (+30% kepuasan peserta) serta menyusun 6 laporan evaluasi bulanan."
+      ],
+      tr: [
+        "Temel topluluk zorluklarını ve öğrenme ihtiyaçlarını belirlemek amacıyla program katılımcıları üzerine araştırmalar yürüttü.",
+        "İç ve dış program iletişim stratejileri geliştirerek hedef kitle etkileşimini %25 artırdı.",
+        "12 Zoom oturumuyla uçtan uca eğitim süreçlerini yönetip katılımcı memnuniyetini %30 yükseltti ve 6 aylık değerlendirme raporu hazırladı."
       ]
     }
   }
@@ -1284,9 +1370,9 @@ export const REFERENCES: ReferenceItem[] = [
     },
     organization: "NoLimit Indonesia",
     relationship: {
-      en: "Direct Supervisor during Analyst Tenure (Jan 2024 – Jul 2024)",
-      id: "Atasan Langsung saat menjabat Analyst (Jan 2024 – Jul 2024)",
-      tr: "Analist Görev Süresi Boyunca Doğrudan Yönetici (Oca 2024 – Tem 2024)"
+      en: "Direct Supervisor during Analyst Tenure (Jan 2024 – Present)",
+      id: "Atasan Langsung saat menjabat Analyst (Jan 2024 – Sekarang)",
+      tr: "Analist Görev Süresi Boyunca Doğrudan Yönetici (Oca 2024 – Günümüz)"
     },
     quote: {
       en: "Faiz demonstrated exceptional analytical discipline and rapid turnaround when extracting social media sentiment signals and brand crises. His automated data processing pipelines and structured presentations consistently provided our enterprise clients with clear, actionable intelligence.",
@@ -1373,6 +1459,57 @@ export const REFERENCES: ReferenceItem[] = [
 ];
 
 export const EDUCATION_DATA = [
+  {
+    id: "edu-mersin",
+    degree: {
+      en: "Master of Science (M.Sc.) in Fisheries Science",
+      id: "Magister Sains (M.Sc.) Ilmu Perikanan",
+      tr: "Yüksek Lisans (M.Sc.) Su Ürünleri / Balıkçılık Bilimleri"
+    },
+    field: {
+      en: "Fisheries Science & Quantitative Marine Research",
+      id: "Ilmu Perikanan & Riset Kuantitatif Kelautan",
+      tr: "Balıkçılık Bilimleri ve Nicel Deniz Araştırmaları"
+    },
+    institution: "Mersin Üniversitesi",
+    period: "Sep 2024 – Aug 2027",
+    location: "Mersin, Türkiye",
+    honors: {
+      en: "Awardee of YTB Scholarship (Türkiye Scholarships)",
+      id: "Penerima Beasiswa YTB (Pemerintah Turki)",
+      tr: "YTB Türkiye Bursları Bursiyeri"
+    },
+    description: {
+      en: "Pursuing graduate research in Fisheries Science at Mersin Üniversitesi under the prestigious fully funded YTB (Türkiye Scholarships) program, integrating statistical data modeling and marine resource analytics.",
+      id: "Menempuh studi pascasarjana Ilmu Perikanan di Mersin Üniversitesi melalui program beasiswa penuh pemerintah Turki (YTB), dengan fokus pada pemodelan data statistik dan analitik sumber daya perairan.",
+      tr: "T.C. Yurtdışı Türkler ve Akraba Topluluklar Başkanlığı (YTB) tam burslu programı kapsamında Mersin Üniversitesi'nde istatistiksel veri modelleme ve deniz kaynakları analitiği odaklı yüksek lisans araştırmalarını sürdürmektedir."
+    },
+    keyHighlights: {
+      en: [
+        "Selected as an international awardee of the YTB Government-Funded Scholarship Program of Türkiye.",
+        "Advancing quantitative fisheries assessment, ecological telemetry, and reproducible scientific analytics.",
+        "Bridging international academic research in Türkiye with remote enterprise data analytics."
+      ],
+      id: [
+        "Terpilih sebagai penerima beasiswa penuh internasional YTB (Türkiye Scholarships) dari Pemerintah Turki.",
+        "Mengembangkan kajian kuantitatif perikanan, telemetri ekologi, dan analitik ilmiah yang dapat direproduksi.",
+        "Menghubungkan riset akademik internasional di Turki dengan pekerjaan analitik data industri secara jarak jauh."
+      ],
+      tr: [
+        "Türkiye Cumhuriyeti'nin tam burslu YTB Türkiye Bursları programına uluslararası bursiyer olarak seçildi.",
+        "Nicel balıkçılık değerlendirmesi, ekolojik telemetri ve tekrarlanabilir bilimsel veri analitiği çalışmalarını sürdürmektedir.",
+        "Türkiye'deki uluslararası akademik araştırmaları uzaktan kurumsal veri analitiği deneyimiyle birleştirmektedir."
+      ]
+    },
+    coursework: [
+      "Fisheries Population Dynamics",
+      "Quantitative Marine Statistics",
+      "Ecological Data Modeling",
+      "Remote Sensing & Oceanography",
+      "Scientific Research Methodology"
+    ],
+    documentUrl: "/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf"
+  },
   {
     id: "edu-ub",
     degree: {
@@ -1504,7 +1641,7 @@ export const EDUCATION_DATA = [
       tr: "Okyanus Uzaktan Algılama, Deniz Mekânsal Planlama ve Mavi Ekonomi"
     },
     institution: "IPB University (Institut Pertanian Bogor)",
-    period: "2023",
+    period: "Jul 2023 – Aug 2023",
     location: "Bogor, Indonesia",
     honors: {
       en: "Selected Academic Delegate",
@@ -1760,10 +1897,156 @@ export const ACTIVITIES_DATA = [
       ]
     },
     tags: ["Scholarship Lead", "Adaro Energy", "Community Impact", "Governance"]
+  },
+  {
+    id: "act-cirebon-charity",
+    title: {
+      en: "Mentor & Biology Teacher (UTBK Preparation)",
+      id: "Mentor & Pengajar Biologi (Persiapan UTBK)",
+      tr: "Mentor ve Biyoloji Eğitmeni (Üniversite Sınavı Hazırlığı)"
+    },
+    role: {
+      en: "Volunteer Educator & Curriculum Lead",
+      id: "Pengajar Sukarelawan & Pengembang Kurikulum",
+      tr: "Gönüllü Eğitmen ve Müfredat Sorumlusu"
+    },
+    organization: "Cirebon in Charity",
+    period: "Oct 2020 – May 2021",
+    category: "mentorship" as const,
+    categoryLabel: {
+      en: "Community Education & Volunteering",
+      id: "Pendidikan Komunitas & Sukarelawan",
+      tr: "Topluluk Eğitimi ve Gönüllülük"
+    },
+    summary: {
+      en: "Volunteered with a non-profit regional education initiative helping high-school students prepare for Indonesian national university entrance exams (UTBK).",
+      id: "Berkontribusi sebagai relawan pengajar di organisasi nirlaba daerah untuk membantu siswa mempersiapkan diri menghadapi Ujian Tulis Berbasis Komputer (UTBK).",
+      tr: "Bölgesel kâr amacı gütmeyen bir eğitim girişiminde lise öğrencilerinin ulusal üniversite giriş sınavlarına (UTBK) hazırlanmasına gönüllü destek verdi."
+    },
+    impactBullets: {
+      en: [
+        "Developed and implemented a structured learning curriculum enhancing outcomes for 25+ students.",
+        "Created UTBK biology learning modules and practice question banks tailored to exam patterns.",
+        "Organized mock exams and tryout simulations to measure readiness and improve scores."
+      ],
+      id: [
+        "Menyusun dan menerapkan kurikulum belajar terstruktur bagi 25+ siswa peserta program.",
+        "Mengembangkan materi pembelajaran Biologi serta bank soal persiapan seleksi masuk perguruan tinggi.",
+        "Menyelenggarakan simulasi tryout UTBK berkala untuk mengevaluasi kesiapan dan progres nilai siswa."
+      ],
+      tr: [
+        "25'ten fazla öğrenci için öğrenme etkinliğini artıran yapılandırılmış bir müfredat geliştirdi ve uyguladı.",
+        "Üniversite giriş sınavı formatına uygun biyoloji ders materyalleri ve soru setleri hazırladı.",
+        "Öğrenci hazır bulunuşluğunu ölçmek ve sınav performansını artırmak için deneme sınavları düzenledi."
+      ]
+    },
+    tags: ["Curriculum Design", "UTBK Mentoring", "Community Service", "Volunteer Teaching"]
+  },
+  {
+    id: "act-himpatindo",
+    title: {
+      en: "Study Club Lead & Communication Design",
+      id: "Penanggung Jawab Study Club & Divisi Kominfo",
+      tr: "Çalışma Kulübü Sorumlusu ve İletişim Tasarımı"
+    },
+    role: {
+      en: "Study Club PIC & DDM Staff",
+      id: "Penanggung Jawab Study Club & Staf DDM",
+      tr: "Çalışma Kulübü Sorumlusu"
+    },
+    organization: "HIMPATINDO (Indonesian Capture Fisheries Student Assoc.)",
+    period: "Jan 2021 – Present",
+    category: "leadership" as const,
+    categoryLabel: {
+      en: "Inter-University Association",
+      id: "Organisasi Mahasiswa Nasional",
+      tr: "Üniversiteler Arası Öğrenci Birliği"
+    },
+    summary: {
+      en: "Coordinated national study club sessions and digital design media across 15+ Indonesian capture fisheries university departments.",
+      id: "Mengoordinasikan forum Study Club nasional serta produksi desain grafis dan media komunikasi di himpunan mahasiswa perikanan tangkap dari ~15 universitas se-Indonesia.",
+      tr: "Endonezya genelinde yaklaşık 15 üniversitenin balıkçılık bölümlerini bir araya getiren ulusal çalışma kulübü oturumlarını ve iletişim tasarımını koordine etti."
+    },
+    impactBullets: {
+      en: [
+        "Led Study Club sessions, learning timelines, and technical skill-building modules for fishery students.",
+        "Designed visual communication assets, event posters, and official certificates for national programs.",
+        "Coordinated across core committee leads to execute national communication campaigns."
+      ],
+      id: [
+        "Memimpin pelaksanaan Study Club, penyusunan materi, dan linimasa pelatihan hard-skill mahasiswa.",
+        "Merancang aset komunikasi visual, poster acara, dan sertifikat resmi untuk program organisasi.",
+        "Berkoordinasi dengan pengurus pusat dan pimpinan departemen Kominfo dalam rencana kerja nasional."
+      ],
+      tr: [
+        "Öğrencilerin teknik becerilerini geliştirmek amacıyla Çalışma Kulübü oturumlarını, materyalleri ve takvimi yönetti.",
+        "Ulusal programlar için görsel iletişim materyalleri, etkinlik afişleri ve resmi sertifikalar tasarladı.",
+        "Ulusal iletişim planlarını yürütmek üzere merkez komite liderleriyle iş birliği yaptı."
+      ]
+    },
+    tags: ["HIMPATINDO", "Study Club", "Visual Design", "National Organization"]
   }
 ];
 
 export const LINKEDIN_RECOMMENDATIONS: RecommendationItem[] = [
+  {
+    id: "rec-sabrina-pingkandevi",
+    name: "Sabrina Pingkandevi",
+    role: {
+      en: "SME Relationship Manager at PT Bank Negara Indonesia (Persero) Tbk",
+      id: "SME Relationship Manager di PT Bank Negara Indonesia (Persero) Tbk",
+      tr: "KOBİ İlişkileri Yöneticisi · PT Bank Negara Indonesia (Persero) Tbk"
+    },
+    organization: "Masih Ada Hari Esok Foundation (Teammate)",
+    relationship: {
+      en: "Worked together on the same team at Masih Ada Hari Esok Foundation",
+      id: "Bekerja sama dalam satu tim di Masih Ada Hari Esok Foundation",
+      tr: "Masih Ada Hari Esok Vakfı'nda aynı ekipte birlikte çalıştı"
+    },
+    quote: {
+      en: "I am impressed with Faiz Ni'matul Haq as Chatbot Developer Intern in Masih Ada Hari Esok Foundation. He has great work ethic and abilities to develop a chatbot that fits the needs of consumers and the company's vision. Moreover, he sure can analyze problems that occur in chatbot program to be adapted to the company's target market. I really appreciate his work!",
+      id: "Saya sangat terkesan dengan kinerja Faiz Ni'matul Haq sebagai Chatbot Developer Intern di Masih Ada Hari Esok Foundation. Ia memiliki etos kerja luar biasa dan kemampuan membangun chatbot yang selaras dengan kebutuhan pengguna serta visi organisasi, sekaligus menganalisis masalah program agar sesuai dengan target pasar.",
+      tr: "Masih Ada Hari Esok Vakfı'nda Chatbot Geliştirici Stajyeri olarak görev yapan Faiz Ni'matul Haq'tan çok etkilendim. Güçlü bir iş ahlakına ve kullanıcı ihtiyaçları ile kurum vizyonuna uygun bir sohbet botu geliştirme yeteneğine sahip. Ayrıca programdaki sorunları hedef pazara uyarlayacak şekilde başarıyla analiz edebiliyor."
+    },
+    date: "August 2022",
+    categoryLabel: {
+      en: "Project Teammate",
+      id: "Rekan Satu Tim",
+      tr: "Proje Takım Arkadaşı"
+    },
+    linkedinUrl: "https://www.linkedin.com/in/faiz-ni-matul-haq-1a0451188/details/recommendations/",
+    verified: true,
+    avatarInitial: "SP"
+  },
+  {
+    id: "rec-jeddika-ciangga",
+    name: "Jeddika Ciangga",
+    role: {
+      en: "Data Enthusiast (BI Analyst, Data Analyst, Data Scientist) | MOS Master",
+      id: "Data Enthusiast (BI Analyst, Data Analyst, Data Scientist) | MOS Master",
+      tr: "Veri Uzmanı (BI Analisti, Veri Analisti, Veri Bilimci) | MOS Master"
+    },
+    organization: "Microsoft Office Master Independent Study",
+    relationship: {
+      en: "Mentored Faiz in the Independent Study of Microsoft Office Master pathway",
+      id: "Mentor Faiz pada jalur Studi Independen Microsoft Office Master",
+      tr: "Microsoft Office Master Bağımsız Çalışma programında Faiz'in mentoru"
+    },
+    quote: {
+      en: "Faiz was one of my mentees in the Independent Study of Microsoft Office Master pathway. While participating in this program, Faiz is a very active student, and always asks very good questions that make our class brainstorm together. Faiz is also good at data communication skills, and knows how to process data using Microsoft Excel. I believe that Faiz can improve his skills in the data field and become a competitive talent.",
+      id: "Faiz merupakan salah satu mentee saya di jalur Studi Independen Microsoft Office Master. Selama mengikuti program, Faiz sangat aktif, selalu mengajukan pertanyaan berkualitas yang memicu diskusi kelas, mahir dalam komunikasi data, dan terampil mengolah data menggunakan Microsoft Excel.",
+      tr: "Faiz, Microsoft Office Master Bağımsız Çalışma programındaki öğrencilerimden biriydi. Program boyunca son derece aktifti ve sınıfça beyin fırtınası yapmamızı sağlayan çok kaliteli sorular soruyordu. Veri iletişimi becerileri güçlü ve Microsoft Excel ile veri işlemeyi çok iyi biliyor; veri alanında rekabetçi bir yetenek olacağına inanıyorum."
+    },
+    date: "July 2022",
+    categoryLabel: {
+      en: "MOS Master Mentor",
+      id: "Mentor MOS Master",
+      tr: "MOS Master Mentoru"
+    },
+    linkedinUrl: "https://www.linkedin.com/in/faiz-ni-matul-haq-1a0451188/details/recommendations/",
+    verified: true,
+    avatarInitial: "JC"
+  },
   {
     id: "rec-nolimit",
     name: "Data Analyst Management",

@@ -11,7 +11,7 @@ export interface HashHeadingProps {
 export const HashHeading: React.FC<HashHeadingProps> = ({
   id,
   title,
-  className = 'text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-950 dark:text-white text-balance',
+  className = 'text-[clamp(1.65rem,2.7vw,2.35rem)] leading-[1.15] font-extrabold tracking-tight text-slate-950 dark:text-white text-balance',
   size = 'h2'
 }) => {
   const [copied, setCopied] = useState(false);
@@ -69,7 +69,7 @@ export const HashHeading: React.FC<HashHeadingProps> = ({
 
       {/* Editorial Section Anchor Rule for clear Light & Dark sub-section separation */}
       <div className="mt-3 flex items-center gap-2" aria-hidden="true">
-        <span className="w-12 h-1 rounded-full bg-gradient-to-r from-teal-600 to-blue-600 dark:from-teal-400 dark:to-blue-400" />
+        <span className="w-10 h-[2.5px] rounded-sm bg-gradient-to-r from-teal-600 to-blue-600 dark:from-teal-400 dark:to-blue-400" />
         <span className="w-16 h-px bg-slate-300/90 dark:bg-slate-800" />
       </div>
     </div>

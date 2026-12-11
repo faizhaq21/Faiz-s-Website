@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { GraduationCap, Award, BookOpen, Calendar, MapPin, CheckCircle2, FileText, ExternalLink, Sparkles } from 'lucide-react';
+import { GraduationCap, Award, BookOpen, MapPin, CheckCircle2, FileText, Sparkles } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { EDUCATION_DATA } from '../data/portfolioData';
 import { SectionHeader } from './ui/SectionHeader';
 import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { InfoTooltip } from './ui/Tooltip';
 import { SECTION_VIEWPORT, PREMIUM_EASE } from '../lib/motion';
 import { pickLang } from '../lib/i18n';
 
@@ -35,9 +36,9 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
           )}
           subtitle={pickLang(
             lang,
-            'Rooted in quantitative marine science with a 3.94 / 4.00 GPA (Summa Cum Laude), complemented by executive business intelligence and geospatial analytics training.',
-            'Berakar pada sains kelautan kuantitatif dengan IPK 3.94 / 4.00 (Summa Cum Laude), diperkaya pelatihan eksekutif business intelligence dan analisis geospasial.',
-            '3.94 / 4.00 GNO (Summa Cum Laude) ile nicel deniz bilimleri temeline dayanan; yönetici iş zekâsı ve mekânsal analitik eğitimleriyle güçlendirilmiş akademik geçmiş.'
+            'Currently pursuing M.Sc. Fisheries Science at Mersin Üniversitesi (YTB Scholarship), building upon a 3.94 / 4.00 Summa Cum Laude B.Sc. and executive analytics programs.',
+            'Saat ini menempuh studi M.Sc. Ilmu Perikanan di Mersin Üniversitesi (Beasiswa YTB), berlandaskan gelar S.Kel. IPK 3.94 / 4.00 (Summa Cum Laude) dan program analitik eksekutif.',
+            'YTB Türkiye Bursları kapsamında Mersin Üniversitesi\'nde Balıkçılık Bilimleri Yüksek Lisansı (M.Sc.) yaparken, 3.94 / 4.00 Summa Cum Laude lisans ve analitik programları üzerine inşa edilen eğitim geçmişi.'
           )}
         >
           {/* Institution Selector Buttons */}
@@ -45,7 +46,8 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
             layoutId="educationTabPill"
             tabs={EDUCATION_DATA.map((edu) => ({
               id: edu.id,
-              label: edu.institution.split('(')[0].trim()
+              label: edu.institution.split('(')[0].trim(),
+              tooltip: `${edu.degree[lang]} (${edu.period})`
             }))}
             activeId={selectedEduId}
             onChange={(id) => setSelectedEduId(id)}
@@ -98,19 +100,29 @@ export const Education: React.FC<EducationProps> = ({ lang, onOpenPdf }) => {
             {/* Document Action Button */}
             {selectedEdu.documentUrl && onOpenPdf && (
               <div className="shrink-0">
-                <button
-                  onClick={() =>
-                    onOpenPdf(
-                      selectedEdu.documentUrl!,
-                      selectedEdu.degree[lang],
-                      selectedEdu.institution
-                    )
-                  }
-                  className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-all cursor-pointer shadow-sm group"
+                <InfoTooltip
+                  content={pickLang(
+                    lang,
+                    'Preview verified academic certificate or transcript in the built-in PDF viewer.',
+                    'Pratinjau sertifikat atau transkrip akademik resmi di penampil PDF.',
+                    'Doğrulanmış akademik belgeyi veya transkripti PDF görüntüleyicide inceleyin.'
+                  )}
                 >
-                  <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400 group-hover:text-slate-950" />
-                  <span>{pickLang(lang, 'Inspect Document (PDF)', 'Buka Dokumen (PDF)', 'Belgeyi İncele (PDF)')}</span>
-                </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onOpenPdf(
+                        selectedEdu.documentUrl!,
+                        selectedEdu.degree[lang],
+                        selectedEdu.institution
+                      )
+                    }
+                    className="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-teal-500 hover:text-slate-950 text-slate-800 dark:text-slate-200 text-xs font-semibold border border-slate-300 dark:border-slate-700 transition-all cursor-pointer shadow-sm group"
+                  >
+                    <FileText className="w-4 h-4 text-teal-600 dark:text-teal-400 group-hover:text-slate-950" />
+                    <span>{pickLang(lang, 'Inspect Document (PDF)', 'Buka Dokumen (PDF)', 'Belgeyi İncele (PDF)')}</span>
+                  </button>
+                </InfoTooltip>
               </div>
             )}
           </div>

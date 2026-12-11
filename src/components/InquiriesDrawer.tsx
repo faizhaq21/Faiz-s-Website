@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { X, RefreshCw, Database, Mail, CheckCircle, Clock } from 'lucide-react';
+import { X, RefreshCw, Database, CheckCircle, Clock } from 'lucide-react';
 import { Language } from '../types/portfolio';
 import { pickLang } from '../lib/i18n';
 import { getLocalInquiries } from '../lib/inquiriesStorage';

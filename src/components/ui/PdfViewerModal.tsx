@@ -182,7 +182,7 @@ export const PdfViewerModal: React.FC<PdfViewerModalProps> = ({
         {/* Footer info bar */}
         <div className="px-5 py-3 border-t border-slate-200 dark:border-slate-800/80 bg-white dark:bg-slate-900 flex flex-wrap items-center justify-between text-xs text-slate-500 dark:text-slate-400 gap-2">
           <div className="flex items-center gap-2 font-mono text-[11px]">
-            <span className="w-2 h-2 rounded-full bg-teal-500" />
+            <FileText className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400 shrink-0" />
             <span className="truncate max-w-xs sm:max-w-md">
               {pdfUrl.startsWith('blob:') ? `${title}.pdf` : pdfUrl}
             </span>

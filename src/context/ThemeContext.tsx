@@ -1,5 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { flushSync } from 'react-dom';
+import React, { createContext, useContext, useEffect, useState } from 'react';
 
 export type Theme = 'light' | 'dark';
 
@@ -12,10 +11,6 @@ interface ThemeContextType {
 
 const THEME_STORAGE_KEY = 'fn_portfolio_theme';
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-type DocumentWithViewTransition = Document & {
-  startViewTransition?: (callback: () => void) => { finished: Promise<void> };
-};
 
 const getSystemTheme = (): Theme => {
   if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
@@ -54,22 +49,12 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return initial;
   });
 
-  const transitionTimerRef = useRef<number | null>(null);
-
   useEffect(() => {
     applyThemeToDocument(theme);
     if (isManual && typeof window !== 'undefined') {
       localStorage.setItem(THEME_STORAGE_KEY, theme);
     }
   }, [theme, isManual]);
-
-  useEffect(() => {
-    return () => {
-      if (transitionTimerRef.current !== null && typeof window !== 'undefined') {
-        window.clearTimeout(transitionTimerRef.current);
-      }
-    };
-  }, []);
 
   // Follow OS/system theme changes only if the user hasn't manually toggled yet
   useEffect(() => {
@@ -84,57 +69,23 @@ export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ childre
     return () => mediaQuery.removeEventListener('change', handleSystemChange);
   }, [isManual]);
 
-  const applyThemeWithCrossFade = (nextTheme: Theme) => {
-    if (typeof window === 'undefined' || typeof document === 'undefined') {
-      setThemeState(nextTheme);
-      return;
-    }
-
-    const prefersReducedMotion =
-      typeof window.matchMedia === 'function' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const commitThemeChange = () => {
-      setIsManual(true);
+  const commitThemeChange = (nextTheme: Theme) => {
+    setIsManual(true);
+    if (typeof window !== 'undefined') {
       localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
-      applyThemeToDocument(nextTheme);
-      setThemeState(nextTheme);
-    };
-
-    if (prefersReducedMotion) {
-      commitThemeChange();
-      return;
     }
-
-    const doc = document as DocumentWithViewTransition;
-    if (typeof doc.startViewTransition === 'function') {
-      doc.startViewTransition(() => {
-        flushSync(commitThemeChange);
-      });
-      return;
-    }
-
-    // Smooth CSS color cross-fade fallback for browsers without View Transitions API
-    const root = document.documentElement;
-    root.classList.add('theme-transitioning');
-    if (transitionTimerRef.current !== null) {
-      window.clearTimeout(transitionTimerRef.current);
-    }
-    commitThemeChange();
-    transitionTimerRef.current = window.setTimeout(() => {
-      root.classList.remove('theme-transitioning');
-      transitionTimerRef.current = null;
-    }, 320);
+    applyThemeToDocument(nextTheme);
+    setThemeState(nextTheme);
   };
 
   const toggleTheme = () => {
     const next: Theme = theme === 'dark' ? 'light' : 'dark';
-    applyThemeWithCrossFade(next);
+    commitThemeChange(next);
   };
 
   const setTheme = (newTheme: Theme) => {
     if (newTheme === theme && isManual) return;
-    applyThemeWithCrossFade(newTheme);
+    commitThemeChange(newTheme);
   };
 
   return (

@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, X, Download, Copy, Check, ExternalLink, ArrowRight, BookOpen, Award, ShieldCheck, Briefcase, GraduationCap, Users } from 'lucide-react';
+import { Search, X, Download, Copy, Check, ArrowRight, BookOpen, Award, ShieldCheck, GraduationCap, Users, Zap } from 'lucide-react';
 import { Language } from '../types/portfolio';
 import { PROJECTS, CREDLY_BADGES, PUBLICATIONS, AWARDS, EDUCATION_DATA, ACTIVITIES_DATA, PERSONAL_INFO } from '../data/portfolioData';
 import { PageId } from '../lib/navigation';
@@ -11,9 +11,17 @@ interface SpotlightSearchProps {
   lang: Language;
   onOpenRecruiter?: () => void;
   onNavigate?: (page: PageId) => void;
+  onSelectProject?: (projectId: string) => void;
 }
 
-export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({ isOpen, onClose, lang, onOpenRecruiter, onNavigate }) => {
+export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({
+  isOpen,
+  onClose,
+  lang,
+  onOpenRecruiter,
+  onNavigate,
+  onSelectProject
+}) => {
   const [query, setQuery] = useState('');
   const [copiedEmail, setCopiedEmail] = useState(false);
 
@@ -171,7 +179,7 @@ export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({ isOpen, onClos
                 }}
                 className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold border border-teal-400 cursor-pointer shadow-xs"
               >
-                <span>⚡</span>
+                <Zap className="w-3.5 h-3.5 shrink-0" />
                 <span>{pickLang(lang, 'Recruiter 60s View (R)', 'Ringkasan 60d (R)', '60sn Özet Görünüm (R)')}</span>
               </button>
             )}
@@ -219,7 +227,14 @@ export const SpotlightSearch: React.FC<SpotlightSearchProps> = ({ isOpen, onClos
                 {matchedProjects.map((p) => (
                   <div
                     key={p.id}
-                    onClick={() => jumpTo('projects')}
+                    onClick={() => {
+                      onClose();
+                      if (onSelectProject) {
+                        onSelectProject(p.id);
+                      } else {
+                        jumpTo('projects');
+                      }
+                    }}
                     className="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/60 hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-slate-800/70 hover:border-teal-500/50 transition-all cursor-pointer flex items-center justify-between gap-3"
                   >
                     <div>

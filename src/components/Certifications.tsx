@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
 import { ExternalLink, ShieldCheck, BadgeCheck, Check, Copy, Award, Cloud, Cpu, FileCheck, FileText, Download, Eye } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Language, CredlyBadge } from '../types/portfolio';
+import { Language } from '../types/portfolio';
 import { CREDLY_BADGES, PERSONAL_INFO } from '../data/portfolioData';
-import { Pagination } from './ui/Pagination';
+import { Pagination, DEFAULT_ITEMS_PER_PAGE } from './ui/Pagination';
 import { SectionHeader } from './ui/SectionHeader';
 import { CertificateCardPreview } from './ui/CertificateCardPreview';
 import { AnimatedTabBar } from './ui/AnimatedTabBar';
+import { InfoTooltip } from './ui/Tooltip';
 import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
 import { pickLang } from '../lib/i18n';
+import { getIssuerTooltip } from '../lib/glossaryTooltips';
 
 interface CertificationsProps {
   lang: Language;
@@ -20,23 +22,23 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
-  const ITEMS_PER_PAGE = 6;
+  const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
 
   const handleIssuerChange = (issuer: string) => {
     setActiveIssuer(issuer);
     setCurrentPage(1);
   };
 
-  const issuers = ['All', 'Microsoft', 'AWS', 'PMI', 'Adobe'];
+  const issuers = ['All', 'Microsoft', 'AWS', 'PMI', 'Adobe', 'Cisco'];
 
   const filteredBadges = activeIssuer === 'All'
     ? CREDLY_BADGES
     : CREDLY_BADGES.filter((b) => b.issuer === activeIssuer);
 
-  const totalPages = Math.ceil(filteredBadges.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredBadges.length / itemsPerPage);
   const paginatedBadges = filteredBadges.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   const handleCopyId = (id: string, e: React.MouseEvent) => {
@@ -56,6 +58,8 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
         return <FileCheck className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />;
       case 'Adobe':
         return <Award className="w-5 h-5 text-rose-600 dark:text-rose-400" />;
+      case 'Cisco':
+        return <Cpu className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />;
       default:
         return <Cpu className="w-5 h-5 text-teal-600 dark:text-teal-400" />;
     }
@@ -93,9 +97,9 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
               <span>
                 {pickLang(
                   lang,
-                  'Verify Full Credly Profile (10+ Badges)',
-                  'Profil Credly Resmi (10+ Lencana)',
-                  'Tam Credly Profilini Doğrula (10+ Rozet)'
+                  `Verify Full Credly Profile (${CREDLY_BADGES.length}+ Badges)`,
+                  `Profil Credly Resmi (${CREDLY_BADGES.length}+ Lencana)`,
+                  `Tam Credly Profilini Doğrula (${CREDLY_BADGES.length}+ Rozet)`
                 )}
               </span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -107,7 +111,16 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
             layoutId="certsTabPill"
             tabs={issuers.map((issuer) => ({
               id: issuer,
-              label: issuer === 'All' ? pickLang(lang, 'All', 'Semua', 'Tümü') : issuer
+              label: issuer === 'All' ? pickLang(lang, 'All', 'Semua', 'Tümü') : issuer,
+              tooltip:
+                issuer === 'All'
+                  ? pickLang(
+                      lang,
+                      'Show all verified digital badges from Microsoft, AWS, PMI & Adobe.',
+                      'Tampilkan semua sertifikasi terverifikasi dari Microsoft, AWS, PMI & Adobe.',
+                      'Microsoft, AWS, PMI ve Adobe tarafından doğrulanan tüm rozetleri göster.'
+                    )
+                  : getIssuerTooltip(issuer, lang)
             }))}
             activeId={activeIssuer}
             onChange={(id) => handleIssuerChange(id)}
@@ -120,6 +133,7 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
           key={`${activeIssuer}-${currentPage}`}
           variants={createStaggerContainer(0.065, 0.14)}
           initial="hidden"
+          animate={currentPage > 1 ? 'visible' : undefined}
           whileInView="visible"
           viewport={SECTION_VIEWPORT}
           className="print-certs-list mt-10 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
@@ -171,6 +185,7 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                             alt={badge.title}
                             className="w-full h-full object-contain filter drop-shadow-sm group-hover/thumb:scale-110 transition-transform duration-300"
                             loading="lazy"
+                            referrerPolicy="no-referrer"
                           />
                           {/* Overlay 'View' icon */}
                           <button
@@ -194,17 +209,23 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                         </div>
                       ) : (
                         <div className="print-cert-thumb p-2 rounded-xl bg-slate-100 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60">
-                          {getIssuerIcon(badge.issuer)}
+                          <InfoTooltip content={getIssuerTooltip(badge.issuer, lang)}>
+                            <span tabIndex={0} className="inline-flex cursor-help">
+                              {getIssuerIcon(badge.issuer)}
+                            </span>
+                          </InfoTooltip>
                         </div>
                       )}
 
                       <div>
-                        <div className="flex items-center gap-1.5">
-                          {getIssuerIcon(badge.issuer)}
-                          <span className="text-xs font-bold text-slate-900 dark:text-slate-200">
-                            {badge.issuer}
-                          </span>
-                        </div>
+                        <InfoTooltip content={getIssuerTooltip(badge.issuer, lang)}>
+                          <div tabIndex={0} className="inline-flex items-center gap-1.5 cursor-help">
+                            {getIssuerIcon(badge.issuer)}
+                            <span className="text-xs font-bold text-slate-900 dark:text-slate-200">
+                              {badge.issuer}
+                            </span>
+                          </div>
+                        </InfoTooltip>
                         <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
                           {badge.level} · {badge.issueDate}
                         </div>
@@ -217,23 +238,33 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
                     </span>
 
                     {/* Copy Credly ID Button */}
-                    <button
-                      onClick={(e) => handleCopyId(badge.credlyId, e)}
-                      className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50 dark:bg-slate-950/70 text-[11px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
-                      title="Copy Credly Verification ID"
-                    >
-                      {copiedId === badge.credlyId ? (
-                        <>
-                          <Check className="w-3 h-3 text-teal-600 dark:text-teal-400" />
-                          <span className="text-teal-600 dark:text-teal-400">Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="w-3 h-3" />
-                          <span>ID</span>
-                        </>
+                    <InfoTooltip
+                      content={pickLang(
+                        lang,
+                        'Copy cryptographic Credly Verification ID to clipboard',
+                        'Salin ID Verifikasi Kriptografis Credly ke papan klip',
+                        'Kriptografik Credly Doğrulama Kimliğini panoya kopyala'
                       )}
-                    </button>
+                    >
+                      <button
+                        type="button"
+                        onClick={(e) => handleCopyId(badge.credlyId, e)}
+                        className="flex items-center gap-1 px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-slate-50 dark:bg-slate-950/70 text-[11px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-slate-200 transition-colors cursor-pointer shrink-0"
+                        aria-label="Copy Credly Verification ID"
+                      >
+                        {copiedId === badge.credlyId ? (
+                          <>
+                            <Check className="w-3 h-3 text-teal-600 dark:text-teal-400" />
+                            <span className="text-teal-600 dark:text-teal-400">Copied</span>
+                          </>
+                        ) : (
+                          <>
+                            <Copy className="w-3 h-3" />
+                            <span>ID</span>
+                          </>
+                        )}
+                      </button>
+                    </InfoTooltip>
                   </div>
 
                   {/* Badge Title */}
@@ -338,7 +369,7 @@ export const Certifications: React.FC<CertificationsProps> = ({ lang, onOpenPdf 
               if (elem) elem.scrollIntoView({ behavior: 'smooth' });
             }}
             totalItems={filteredBadges.length}
-            itemsPerPage={ITEMS_PER_PAGE}
+            itemsPerPage={itemsPerPage}
             itemName={{ en: 'badges', id: 'lencana', tr: 'rozet' }}
             lang={lang}
           />

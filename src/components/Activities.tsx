@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
-import { Users, Compass, Award, Calendar, CheckCircle2, ArrowRight } from 'lucide-react';
+import { Users, Calendar, CheckCircle2 } from 'lucide-react';
 import { motion } from 'motion/react';
-import { Language, ActivityItem } from '../types/portfolio';
+import { Language } from '../types/portfolio';
 import { ACTIVITIES_DATA } from '../data/portfolioData';
-import { Pagination } from './ui/Pagination';
+import { Pagination, DEFAULT_ITEMS_PER_PAGE } from './ui/Pagination';
 import { SectionHeader } from './ui/SectionHeader';
 import { AnimatedTabBar } from './ui/AnimatedTabBar';
 import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
@@ -17,8 +17,7 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
   const [filterCategory, setFilterCategory] = useState<'all' | 'delegation' | 'leadership' | 'mentorship' | 'competition'>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // 2 items per page creates 3 navigable pages (1, 2, 3) for the 5 activity highlights
-  const ITEMS_PER_PAGE = 2;
+  const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
 
   const handleCategoryChange = (category: 'all' | 'delegation' | 'leadership' | 'mentorship' | 'competition') => {
     setFilterCategory(category);
@@ -29,10 +28,10 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
     ? ACTIVITIES_DATA
     : ACTIVITIES_DATA.filter((a) => a.category === filterCategory);
 
-  const totalPages = Math.ceil(filteredActivities.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredActivities.length / itemsPerPage);
   const paginatedActivities = filteredActivities.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   return (
@@ -62,11 +61,56 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
           <AnimatedTabBar
             layoutId="activitiesTabPill"
             tabs={[
-              { id: 'all', label: pickLang(lang, 'All Activities', 'Semua', 'Tümü') },
-              { id: 'delegation', label: pickLang(lang, 'National Delegations', 'Delegasi Nasional', 'Ulusal Temsiliyet') },
-              { id: 'leadership', label: pickLang(lang, 'Leadership', 'Kepemimpinan', 'Liderlik') },
-              { id: 'mentorship', label: pickLang(lang, 'Mentorship', 'Mentoring', 'Mentorluk') },
-              { id: 'competition', label: pickLang(lang, 'Competitions', 'Kompetisi', 'Yarışmalar') }
+              {
+                id: 'all',
+                label: pickLang(lang, 'All Activities', 'Semua', 'Tümü'),
+                tooltip: pickLang(
+                  lang,
+                  'Show all leadership roles, delegations, mentoring & competitions.',
+                  'Tampilkan seluruh aktivitas kepemimpinan, delegasi, mentoring & kompetisi.',
+                  'Tüm liderlik rolleri, temsiliyetler, mentorluk ve yarışmaları göster.'
+                )
+              },
+              {
+                id: 'delegation',
+                label: pickLang(lang, 'National Delegations', 'Delegasi Nasional', 'Ulusal Temsiliyet'),
+                tooltip: pickLang(
+                  lang,
+                  'Filter national symposiums, ministry delegations & research forums.',
+                  'Filter forum nasional, delegasi kementerian & simposium riset.',
+                  'Ulusal sempozyumları ve bakanlık araştırma forumlarını filtrele.'
+                )
+              },
+              {
+                id: 'leadership',
+                label: pickLang(lang, 'Leadership', 'Kepemimpinan', 'Liderlik'),
+                tooltip: pickLang(
+                  lang,
+                  'Filter academic department head & student organization leadership positions.',
+                  'Filter peran ketua departemen & kepemimpinan organisasi kampus.',
+                  'Akademik departman başkanlığı ve öğrenci organizasyonu liderliklerini filtrele.'
+                )
+              },
+              {
+                id: 'mentorship',
+                label: pickLang(lang, 'Mentorship', 'Mentoring', 'Mentorluk'),
+                tooltip: pickLang(
+                  lang,
+                  'Filter Data Science teaching, workshops & laboratory practicum mentoring.',
+                  'Filter kegiatan pengajaran Data Science, lokakarya & asisten praktikum.',
+                  'Veri Bilimi eğitmenliği, atölyeler ve laboratuvar asistanlığını filtrele.'
+                )
+              },
+              {
+                id: 'competition',
+                label: pickLang(lang, 'Competitions', 'Kompetisi', 'Yarışmalar'),
+                tooltip: pickLang(
+                  lang,
+                  'Filter competitive innovation teams & hackathon representation.',
+                  'Filter tim inovasi kompetisi ilmiah & hackathon nasional.',
+                  'Teknoloji inovasyon yarışmaları ve hackathon temsillerini filtrele.'
+                )
+              }
             ]}
             activeId={filterCategory}
             onChange={(id) =>
@@ -81,6 +125,7 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
           key={`${filterCategory}-${currentPage}`}
           variants={createStaggerContainer(0.1, 0.14)}
           initial="hidden"
+          animate={currentPage > 1 ? 'visible' : undefined}
           whileInView="visible"
           viewport={SECTION_VIEWPORT}
           className="mt-10 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
@@ -152,7 +197,7 @@ export const Activities: React.FC<ActivitiesProps> = ({ lang }) => {
             if (elem) elem.scrollIntoView({ behavior: 'smooth' });
           }}
           totalItems={filteredActivities.length}
-          itemsPerPage={ITEMS_PER_PAGE}
+          itemsPerPage={itemsPerPage}
           itemName={{ en: 'activities', id: 'aktivitas', tr: 'etkinlik' }}
           lang={lang}
         />

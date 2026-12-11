@@ -1,5 +1,19 @@
 import React from 'react';
-import { Award, ShieldCheck, FileText, Download, ExternalLink, Eye, Sparkles, CheckCircle2 } from 'lucide-react';
+import {
+  Award,
+  ShieldCheck,
+  Download,
+  Eye,
+  CheckCircle2,
+  Trophy,
+  Medal,
+  Star,
+  Cloud,
+  Palette,
+  Briefcase,
+  Cpu,
+  BadgeCheck
+} from 'lucide-react';
 import { Language } from '../../types/portfolio';
 import { pickLang } from '../../lib/i18n';
 
@@ -42,7 +56,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
           ribbonBg: 'bg-amber-500/20 text-amber-300 border-amber-500/40',
           sealColor: 'text-amber-400',
           label: pickLang(lang, 'GOLD MEDALIST', 'PERAIH EMAS', 'ALTIN MADALYA'),
-          icon: '🥇'
+          icon: <Trophy className="w-4 h-4 text-amber-400 shrink-0" />
         };
       }
       if (medalOrLevel === 'silver') {
@@ -54,7 +68,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
           ribbonBg: 'bg-slate-400/20 text-slate-200 border-slate-400/40',
           sealColor: 'text-slate-300',
           label: pickLang(lang, 'SILVER MEDALIST', 'PERAIH PERAK', 'GÜMÜŞ MADALYA'),
-          icon: '🥈'
+          icon: <Medal className="w-4 h-4 text-slate-300 shrink-0" />
         };
       }
       return {
@@ -65,7 +79,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
         ribbonBg: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
         sealColor: 'text-teal-400',
         label: pickLang(lang, 'SPECIAL DISTINCTION', 'PENGHARGAAN KHUSUS', 'ÖZEL ÖDÜL'),
-        icon: '🏅'
+        icon: <Star className="w-4 h-4 text-teal-400 shrink-0" />
       };
     }
 
@@ -80,7 +94,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
         ribbonBg: 'bg-sky-500/20 text-sky-300 border-sky-500/40',
         sealColor: 'text-sky-400',
         label: 'MICROSOFT CERTIFIED',
-        icon: '🔷'
+        icon: <ShieldCheck className="w-4 h-4 text-sky-400 shrink-0" />
       };
     }
     if (issuerLower.includes('aws')) {
@@ -92,7 +106,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
         ribbonBg: 'bg-orange-500/20 text-orange-300 border-orange-500/40',
         sealColor: 'text-orange-400',
         label: 'AWS CERTIFIED',
-        icon: '☁️'
+        icon: <Cloud className="w-4 h-4 text-orange-400 shrink-0" />
       };
     }
     if (issuerLower.includes('adobe')) {
@@ -104,7 +118,7 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
         ribbonBg: 'bg-rose-500/20 text-rose-300 border-rose-500/40',
         sealColor: 'text-rose-400',
         label: 'ADOBE CERTIFIED',
-        icon: '🎨'
+        icon: <Palette className="w-4 h-4 text-rose-400 shrink-0" />
       };
     }
     if (issuerLower.includes('pmi')) {
@@ -116,7 +130,19 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
         ribbonBg: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40',
         sealColor: 'text-emerald-400',
         label: 'PMI CERTIFIED',
-        icon: '🛡️'
+        icon: <Briefcase className="w-4 h-4 text-emerald-400 shrink-0" />
+      };
+    }
+    if (issuerLower.includes('cisco')) {
+      return {
+        bg: 'from-cyan-950/70 via-slate-900 to-sky-950/60',
+        border: 'border-cyan-500/40',
+        text: 'text-cyan-400',
+        glow: 'shadow-cyan-500/10',
+        ribbonBg: 'bg-cyan-500/20 text-cyan-300 border-cyan-500/40',
+        sealColor: 'text-cyan-400',
+        label: 'CISCO VERIFIED',
+        icon: <Cpu className="w-4 h-4 text-cyan-400 shrink-0" />
       };
     }
     return {
@@ -127,21 +153,26 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
       ribbonBg: 'bg-teal-500/20 text-teal-300 border-teal-500/40',
       sealColor: 'text-teal-400',
       label: 'VERIFIED CREDENTIAL',
-      icon: '📜'
+      icon: <BadgeCheck className="w-4 h-4 text-teal-400 shrink-0" />
     };
   };
 
   const theme = getTheme();
 
   return (
-    <div className={`relative aspect-[16/10] overflow-hidden rounded-2xl bg-gradient-to-br ${theme.bg} border ${theme.border} p-4 sm:p-5 flex flex-col justify-between group/preview transition-all shadow-inner select-none`}>
+    <div className={`relative aspect-[16/10] overflow-hidden rounded-t-3xl bg-gradient-to-br ${theme.bg} border-b ${theme.border} p-4 sm:p-5 flex flex-col justify-between group/preview transition-all shadow-inner select-none`}>
       {/* Decorative Guilloche / Certificate Border Accent */}
-      <div className="absolute inset-1.5 border border-dashed border-white/10 rounded-xl pointer-events-none" />
+      <div className="absolute inset-2 border border-dashed border-white/10 rounded-2xl pointer-events-none" />
       
       {/* Background Watermark Crest or Official Badge Graphic */}
       {thumbnailUrl ? (
         <div className="absolute -right-2 -bottom-2 w-28 h-28 opacity-20 group-hover/preview:opacity-35 transition-opacity pointer-events-none transform rotate-6">
-          <img src={thumbnailUrl} alt={title} className="w-full h-full object-contain filter drop-shadow-md" />
+          <img
+            src={thumbnailUrl}
+            alt={title}
+            className="w-full h-full object-contain filter drop-shadow-md"
+            referrerPolicy="no-referrer"
+          />
         </div>
       ) : (
         <div className="absolute -right-6 -bottom-6 opacity-10 pointer-events-none transform -rotate-12">
@@ -151,20 +182,22 @@ export const CertificateCardPreview: React.FC<CertificateCardPreviewProps> = ({
 
       {/* Top Bar of Certificate */}
       <div className="relative z-10 flex items-start justify-between gap-2">
-        <div className="flex items-center gap-2">
-          <span className="text-sm">{theme.icon}</span>
-          <div className="leading-tight">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <div className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 flex items-center justify-center shrink-0">
+            {theme.icon}
+          </div>
+          <div className="leading-tight min-w-0">
             <span className={`text-[10px] font-bold font-mono tracking-widest uppercase ${theme.text}`}>
               {theme.label}
             </span>
-            <div className="text-[11px] font-semibold text-slate-300 truncate max-w-[170px] sm:max-w-[210px]">
+            <div className="text-[11px] font-semibold text-slate-300 truncate max-w-[165px] sm:max-w-[205px]">
               {issuerOrOrg}
             </div>
           </div>
         </div>
 
-        {/* Verification Ribbon Pill */}
-        <div className={`flex items-center gap-1 px-2.5 py-0.5 rounded-full border text-[10px] font-mono font-bold tracking-wider ${theme.ribbonBg}`}>
+        {/* Verification Stamp */}
+        <div className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] font-mono font-bold tracking-wider shrink-0 ${theme.ribbonBg}`}>
           <CheckCircle2 className="w-3 h-3 shrink-0" />
           <span>VERIFIED</span>
         </div>

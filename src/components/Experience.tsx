@@ -3,7 +3,7 @@ import { Briefcase, Building2, MapPin, Calendar, CheckCircle2 } from 'lucide-rea
 import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { EXPERIENCES } from '../data/portfolioData';
-import { Pagination } from './ui/Pagination';
+import { Pagination, DEFAULT_ITEMS_PER_PAGE } from './ui/Pagination';
 import { SectionHeader } from './ui/SectionHeader';
 import { AnimatedTabBar } from './ui/AnimatedTabBar';
 import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
@@ -17,14 +17,49 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
   const [activeType, setActiveType] = useState<string>('all');
   const [currentPage, setCurrentPage] = useState<number>(1);
 
-  // 2 items per page gives 3 clean pages (1, 2, 3) for the 6 career roles
-  const ITEMS_PER_PAGE = 2;
+  const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
 
   const typeTabs = [
-    { id: 'all', label: pickLang(lang, 'All Roles', 'Semua Posisi', 'Tüm Roller') },
-    { id: 'industry', label: pickLang(lang, 'Data & Industry', 'Data & Industri', 'Veri ve Sektör') },
-    { id: 'research', label: pickLang(lang, 'National Research', 'Riset Nasional', 'Ulusal Araştırma') },
-    { id: 'education', label: pickLang(lang, 'Mentorship & Leadership', 'Mentoring & Komunitas', 'Mentorluk ve Liderlik') }
+    {
+      id: 'all',
+      label: pickLang(lang, 'All Roles', 'Semua Posisi', 'Tüm Roller'),
+      tooltip: pickLang(
+        lang,
+        'Show all industry analyst, national research, and mentorship experiences.',
+        'Tampilkan seluruh pengalaman industri, riset nasional & pengajaran.',
+        'Tüm sektör analisti, ulusal araştırma ve mentorluk deneyimlerini göster.'
+      )
+    },
+    {
+      id: 'industry',
+      label: pickLang(lang, 'Data & Industry', 'Data & Industri', 'Veri ve Sektör'),
+      tooltip: pickLang(
+        lang,
+        'Filter corporate data analysis & enterprise BI roles (e.g. NoLimit Indonesia).',
+        'Filter peran analis data & BI di industri (seperti NoLimit Indonesia).',
+        'Kurumsal veri analizi ve İş Zekâsı (NoLimit Indonesia vb.) rollerini filtrele.'
+      )
+    },
+    {
+      id: 'research',
+      label: pickLang(lang, 'National Research', 'Riset Nasional', 'Ulusal Araştırma'),
+      tooltip: pickLang(
+        lang,
+        'Filter quantitative ocean & telemetry research with BRIN RI (National Research Agency).',
+        'Filter riset kuantitatif & telemetri kelautan bersama BRIN RI.',
+        'BRIN RI (Ulusal Araştırma Ajansı) ile yürütülen nicel araştırmaları filtrele.'
+      )
+    },
+    {
+      id: 'education',
+      label: pickLang(lang, 'Mentorship & Leadership', 'Mentoring & Komunitas', 'Mentorluk ve Liderlik'),
+      tooltip: pickLang(
+        lang,
+        'Filter Data Science mentoring (MyEduSolve) & academic laboratory leadership.',
+        'Filter pengajaran Data Science (MyEduSolve) & kepemimpinan riset kampus.',
+        'Veri Bilimi mentorluğu (MyEduSolve) ve akademik liderlik rollerini filtrele.'
+      )
+    }
   ];
 
   const handleTypeChange = (typeId: string) => {
@@ -54,10 +89,10 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
     return true;
   });
 
-  const totalPages = Math.ceil(filteredExperiences.length / ITEMS_PER_PAGE);
+  const totalPages = Math.ceil(filteredExperiences.length / itemsPerPage);
   const paginatedExperiences = filteredExperiences.slice(
-    (currentPage - 1) * ITEMS_PER_PAGE,
-    currentPage * ITEMS_PER_PAGE
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
   );
 
   return (
@@ -98,6 +133,7 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
           key={`${activeType}-${currentPage}`}
           variants={createStaggerContainer(0.1, 0.14)}
           initial="hidden"
+          animate={currentPage > 1 ? 'visible' : undefined}
           whileInView="visible"
           viewport={SECTION_VIEWPORT}
           className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
@@ -167,7 +203,7 @@ export const Experience: React.FC<ExperienceProps> = ({ lang }) => {
             if (elem) elem.scrollIntoView({ behavior: 'smooth' });
           }}
           totalItems={filteredExperiences.length}
-          itemsPerPage={ITEMS_PER_PAGE}
+          itemsPerPage={itemsPerPage}
           itemName={{ en: 'experiences', id: 'pengalaman', tr: 'deneyim' }}
           lang={lang}
         />

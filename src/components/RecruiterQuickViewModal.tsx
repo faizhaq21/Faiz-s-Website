@@ -6,25 +6,24 @@ import {
   Mail,
   Copy,
   Check,
-  ExternalLink,
   ShieldCheck,
   Award,
   GraduationCap,
-  Briefcase,
   Eye,
   ArrowRight,
-  FileText,
   Clock,
   Languages,
-  CheckCircle2,
   Terminal,
-  BarChart3
+  BarChart3,
+  UserPlus,
+  CheckCircle2
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Language } from '../types/portfolio';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { PERSONAL_INFO, PORTFOLIO_SECTION_COUNTS } from '../data/homeData';
 import { PageId } from '../lib/navigation';
 import { pickLang } from '../lib/i18n';
+import { downloadVCard } from '../lib/vcard';
 
 interface RecruiterQuickViewModalProps {
   isOpen: boolean;
@@ -43,6 +42,7 @@ export const RecruiterQuickViewModal: React.FC<RecruiterQuickViewModalProps> = (
 }) => {
   const [copiedIntro, setCopiedIntro] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [savedVCard, setSavedVCard] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'skills' | 'contact'>('overview');
 
   if (!isOpen) return null;
@@ -52,12 +52,13 @@ export const RecruiterQuickViewModal: React.FC<RecruiterQuickViewModalProps> = (
   const recruiterSummaryText = `Candidate: Faiz Ni'matul Haq
 Role Fit: Data Analyst / Business Intelligence Developer / Data Specialist
 Key Credentials:
-- Microsoft Certified: Power BI Data Analyst Associate (PL-300)
-- AWS Certified Cloud Practitioner & PMI Project Management Ready
+- Awardee of YTB Scholarship · M.Sc. Fisheries Science, Mersin Üniversitesi (2024–2027)
+- Microsoft Certified: Power BI Data Analyst Associate (PL-300) & MOS Master
+- AWS Certified Cloud Practitioner, Cisco Data Science & PMI Project Management Ready
 - Summa Cum Laude Graduate, Universitas Brawijaya (GPA: 3.94 / 4.00)
-- 1st Place Gold Medalist KKCTBN (Puspresnas - Kemendikbudristek RI)
-- Best Talent Indonesia Next (Telkomsel CSR, Seasons 6 & 7)
-Core Stack: Power BI, DAX, Python (Pandas/Scikit-learn), SQL (PostgreSQL), Azure, QGIS
+- Analyst (Remote) at NoLimit Indonesia (Jan 2024 – Present)
+- 1st Place Gold Medalist KKCTBN (Puspresnas) & Best Talent Indonesia Next (S6 & S7)
+Core Stack: Power BI, DAX, SQL, Python (Pandas/Scikit-learn), Tableau, Azure, QGIS
 Email: ${PERSONAL_INFO.email}
 LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePortfolioUrl}` : ''}`;
 
@@ -71,6 +72,12 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
     navigator.clipboard.writeText(PERSONAL_INFO.email);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
+  };
+
+  const handleSaveVCard = () => {
+    downloadVCard();
+    setSavedVCard(true);
+    setTimeout(() => setSavedVCard(false), 2500);
   };
 
   const handleJumpTo = (target: PageId | 'certifications') => {
@@ -120,7 +127,7 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
                   <span className="text-xs font-bold uppercase tracking-widest text-teal-600 dark:text-teal-400 font-mono">
                     {pickLang(lang, 'Recruiter Fast-Track', 'Ringkasan Perekrut', 'İşe Alım Hızlı Bakış')}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30">
+                  <span className="px-2 py-0.5 rounded-md text-[10px] font-bold bg-teal-500/20 text-teal-700 dark:text-teal-300 border border-teal-500/30">
                     {pickLang(lang, '60s Snapshot', 'Ringkasan 60d', '60sn Özet')}
                   </span>
                 </div>
@@ -183,16 +190,17 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
                     <img
                       src={PERSONAL_INFO.heroPortrait}
                       alt={PERSONAL_INFO.name}
+                      referrerPolicy="no-referrer"
                       className="w-16 h-16 rounded-2xl object-cover object-top border-2 border-teal-500/40 shadow-md shrink-0"
                     />
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-2">
                         <h3 className="text-base sm:text-lg font-bold text-slate-900 dark:text-white">
                           {PERSONAL_INFO.name}
                         </h3>
-                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
-                          {pickLang(lang, 'Open to Work', 'Tersedia untuk Rekrutmen', 'Çalışmaya Açık')}
+                        <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30 whitespace-nowrap">
+                          <CheckCircle2 className="w-3 h-3 text-emerald-600 dark:text-emerald-400" />
+                          <span>{pickLang(lang, 'Open to Work', 'Tersedia untuk Rekrutmen', 'Çalışmaya Açık')}</span>
                         </span>
                       </div>
                       <div className="text-xs font-semibold text-teal-600 dark:text-teal-400">
@@ -421,8 +429,13 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
                         <span>{pickLang(lang, 'Projects', 'Proyek', 'Projeler')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>
-                      <div className="text-[11px] text-slate-500">
-                        {pickLang(lang, '6 Enterprise Case Studies', '6 Studi Kasus Perusahaan', '6 Kurumsal Vaka Çalışması')}
+                      <div className="text-[11px] text-slate-500 tabular-nums">
+                        {pickLang(
+                          lang,
+                          `${PORTFOLIO_SECTION_COUNTS.projects} Enterprise Case Studies`,
+                          `${PORTFOLIO_SECTION_COUNTS.projects} Studi Kasus Perusahaan`,
+                          `${PORTFOLIO_SECTION_COUNTS.projects} Kurumsal Vaka Çalışması`
+                        )}
                       </div>
                     </button>
 
@@ -434,8 +447,13 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
                         <span>{pickLang(lang, 'Credly Badges', 'Lencana Credly', 'Credly Rozetleri')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>
-                      <div className="text-[11px] text-slate-500">
-                        {pickLang(lang, '11 Verified Badges', '11 Lencana Terverifikasi', '11 Doğrulanmış Rozet')}
+                      <div className="text-[11px] text-slate-500 tabular-nums">
+                        {pickLang(
+                          lang,
+                          `${PORTFOLIO_SECTION_COUNTS.badges} Verified Badges`,
+                          `${PORTFOLIO_SECTION_COUNTS.badges} Lencana Terverifikasi`,
+                          `${PORTFOLIO_SECTION_COUNTS.badges} Doğrulanmış Rozet`
+                        )}
                       </div>
                     </button>
 
@@ -447,8 +465,13 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
                         <span>{pickLang(lang, 'Awards', 'Penghargaan', 'Ödüller')}</span>
                         <ArrowRight className="w-3.5 h-3.5" />
                       </div>
-                      <div className="text-[11px] text-slate-500">
-                        {pickLang(lang, '10 National Distinctions', '10 Penghargaan Nasional', '10 Ulusal Derece')}
+                      <div className="text-[11px] text-slate-500 tabular-nums">
+                        {pickLang(
+                          lang,
+                          `${PORTFOLIO_SECTION_COUNTS.awards}+ National Distinctions`,
+                          `${PORTFOLIO_SECTION_COUNTS.awards}+ Penghargaan Nasional`,
+                          `${PORTFOLIO_SECTION_COUNTS.awards}+ Ulusal Derece`
+                        )}
                       </div>
                     </button>
                   </div>
@@ -472,14 +495,32 @@ LinkedIn: ${PERSONAL_INFO.linkedin}${livePortfolioUrl ? `\nPortfolio: ${livePort
                   </p>
                 </div>
 
-                <div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   <a
                     href={`mailto:${PERSONAL_INFO.email}?subject=Opportunity%20for%20Faiz%20Ni'matul%20Haq%20-%20Interview%20Invitation&body=Hi%20Faiz,%0A%0AWe%20reviewed%20your%20portfolio%20and%20would%20love%20to%20connect%20regarding%20a%20Data%20Analytics%20role.%0A%0ACompany:%20%0ARole:%20%0AProposed%20Time:%20`}
-                    className="w-full flex items-center gap-2.5 p-3.5 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition-all shadow-md justify-center"
+                    className="w-full flex items-center gap-2 p-3.5 rounded-2xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-bold text-xs transition-all shadow-md justify-center whitespace-nowrap"
                   >
-                    <Mail className="w-4 h-4" />
-                    <span>{pickLang(lang, 'Email Interview Invitation', 'Kirim Undangan Wawancara', 'Mülakat Daveti Gönder (E-posta)')}</span>
+                    <Mail className="w-4 h-4 shrink-0" />
+                    <span>{pickLang(lang, 'Email Interview Invitation', 'Kirim Undangan Wawancara', 'Mülakat Daveti Gönder')}</span>
                   </a>
+
+                  <button
+                    type="button"
+                    onClick={handleSaveVCard}
+                    className="w-full flex items-center gap-2 p-3.5 rounded-2xl border border-slate-300 dark:border-slate-700 hover:border-teal-500 bg-white dark:bg-slate-900 text-slate-800 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 font-bold text-xs transition-all justify-center cursor-pointer whitespace-nowrap"
+                  >
+                    {savedVCard ? (
+                      <>
+                        <Check className="w-4 h-4 text-teal-500 shrink-0" />
+                        <span>{pickLang(lang, 'Saved Contact (.vcf)', 'Kontak Tersimpan (.vcf)', 'Kaydedildi (.vcf)')}</span>
+                      </>
+                    ) : (
+                      <>
+                        <UserPlus className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                        <span>{pickLang(lang, 'Save Contact (.vcf)', 'Simpan Kontak (.vcf)', 'Kişi Kartı İndir (.vcf)')}</span>
+                      </>
+                    )}
+                  </button>
                 </div>
 
                 <div className="p-3.5 rounded-2xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3 text-xs">

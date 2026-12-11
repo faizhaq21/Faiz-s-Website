@@ -1,9 +1,10 @@
-import React from 'react';
-import { Quote, CheckCircle2, Building, UserCheck, Mail, ExternalLink } from 'lucide-react';
+import React, { useState } from 'react';
+import { Quote, CheckCircle2, Building, UserCheck, Mail } from 'lucide-react';
 import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { REFERENCES } from '../data/portfolioData';
 import { SectionHeader } from './ui/SectionHeader';
+import { Pagination, DEFAULT_ITEMS_PER_PAGE } from './ui/Pagination';
 import { createStaggerContainer, staggerItemVariants, SECTION_VIEWPORT } from '../lib/motion';
 import { pickLang } from '../lib/i18n';
 
@@ -13,6 +14,15 @@ interface ReferencesProps {
 }
 
 export const References: React.FC<ReferencesProps> = ({ lang, onOpenContact }) => {
+  const [currentPage, setCurrentPage] = useState<number>(1);
+  const itemsPerPage = DEFAULT_ITEMS_PER_PAGE;
+
+  const totalPages = Math.ceil(REFERENCES.length / itemsPerPage);
+  const paginatedRefs = REFERENCES.slice(
+    (currentPage - 1) * itemsPerPage,
+    currentPage * itemsPerPage
+  );
+
   return (
     <section id="references" className="py-20 lg:py-28 relative">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -48,13 +58,15 @@ export const References: React.FC<ReferencesProps> = ({ lang, onOpenContact }) =
 
         {/* References 2x2 Grid with Staggered Scroll Reveal */}
         <motion.div
+          key={`${currentPage}`}
           variants={createStaggerContainer(0.1, 0.14)}
           initial="hidden"
+          animate={currentPage > 1 ? 'visible' : undefined}
           whileInView="visible"
           viewport={SECTION_VIEWPORT}
           className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-6 sm:gap-8"
         >
-          {REFERENCES.map((ref) => (
+          {paginatedRefs.map((ref) => (
             <motion.div
               key={ref.id}
               variants={staggerItemVariants}
@@ -105,6 +117,21 @@ export const References: React.FC<ReferencesProps> = ({ lang, onOpenContact }) =
             </motion.div>
           ))}
         </motion.div>
+
+        {/* Multi-page Pagination Controls */}
+        <Pagination
+          currentPage={currentPage}
+          totalPages={totalPages}
+          onPageChange={(page) => {
+            setCurrentPage(page);
+            const elem = document.getElementById('references');
+            if (elem) elem.scrollIntoView({ behavior: 'smooth' });
+          }}
+          totalItems={REFERENCES.length}
+          itemsPerPage={itemsPerPage}
+          itemName={{ en: 'references', id: 'referensi', tr: 'referans' }}
+          lang={lang}
+        />
       </div>
     </section>
   );

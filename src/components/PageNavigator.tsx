@@ -20,7 +20,7 @@ import {
 import { motion } from 'motion/react';
 import { Language } from '../types/portfolio';
 import { PORTFOLIO_PAGES, PageId, getPageMeta, getPrevNextPages } from '../lib/navigation';
-import { PERSONAL_INFO } from '../data/portfolioData';
+import { PERSONAL_INFO } from '../data/homeData';
 import {
   createStaggerContainer,
   staggerItemVariants,
@@ -68,12 +68,14 @@ interface PageBreadcrumbBarProps {
   currentPage: PageId;
   lang: Language;
   onNavigate: (page: PageId) => void;
+  onPrefetchPage?: (page: PageId) => void;
 }
 
 export const PageBreadcrumbBar: React.FC<PageBreadcrumbBarProps> = ({
   currentPage,
   lang,
-  onNavigate
+  onNavigate,
+  onPrefetchPage
 }) => {
   const currentMeta = getPageMeta(currentPage);
 
@@ -138,7 +140,7 @@ export const PageBreadcrumbBar: React.FC<PageBreadcrumbBarProps> = ({
         <button
           type="button"
           onClick={() => onNavigate('home')}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer shadow-2xs shrink-0"
+          className="inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-teal-500/60 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-teal-400 transition-colors cursor-pointer shadow-2xs shrink-0"
         >
           <Home className="w-3.5 h-3.5" />
           <span>{pickLang(lang, 'Back to Home', 'Kembali ke Beranda', 'Ana Sayfaya Dön')}</span>
@@ -146,15 +148,17 @@ export const PageBreadcrumbBar: React.FC<PageBreadcrumbBarProps> = ({
       </div>
 
       {/* Horizontal Page Jump Strip with sliding layoutId pill */}
-      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
+      <div className="flex items-center gap-2 sm:gap-1.5 overflow-x-auto pb-1 scrollbar-thin">
         {PORTFOLIO_PAGES.map((page) => {
           const isActive = page.id === currentPage;
           return (
             <button
               key={page.id}
               type="button"
+              onMouseEnter={() => onPrefetchPage?.(page.id)}
+              onFocus={() => onPrefetchPage?.(page.id)}
               onClick={() => onNavigate(page.id)}
-              className={`relative inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
+              className={`relative inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-xl text-xs whitespace-nowrap shrink-0 transition-colors cursor-pointer border ${
                 isActive
                   ? 'text-slate-950 border-teal-400 font-bold'
                   : 'bg-white/90 dark:bg-slate-900/80 text-slate-600 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-400 font-semibold'
@@ -183,12 +187,14 @@ interface PageFooterNavigatorProps {
   currentPage: PageId;
   lang: Language;
   onNavigate: (page: PageId) => void;
+  onPrefetchPage?: (page: PageId) => void;
 }
 
 export const PageFooterNavigator: React.FC<PageFooterNavigatorProps> = ({
   currentPage,
   lang,
-  onNavigate
+  onNavigate,
+  onPrefetchPage
 }) => {
   const { prev, next } = getPrevNextPages(currentPage);
 
@@ -203,6 +209,8 @@ export const PageFooterNavigator: React.FC<PageFooterNavigatorProps> = ({
           {prev ? (
             <button
               type="button"
+              onMouseEnter={() => onPrefetchPage?.(prev.id)}
+              onFocus={() => onPrefetchPage?.(prev.id)}
               onClick={() => onNavigate(prev.id)}
               className="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-teal-500/60 text-left transition-all cursor-pointer flex items-center gap-3.5"
             >
@@ -225,6 +233,8 @@ export const PageFooterNavigator: React.FC<PageFooterNavigatorProps> = ({
           {next && (
             <button
               type="button"
+              onMouseEnter={() => onPrefetchPage?.(next.id)}
+              onFocus={() => onPrefetchPage?.(next.id)}
               onClick={() => onNavigate(next.id)}
               className="group p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-950/60 hover:border-teal-500/60 text-right transition-all cursor-pointer flex items-center justify-end gap-3.5"
             >
@@ -266,8 +276,10 @@ export const PageFooterNavigator: React.FC<PageFooterNavigatorProps> = ({
                 <button
                   key={page.id}
                   type="button"
+                  onMouseEnter={() => onPrefetchPage?.(page.id)}
+                  onFocus={() => onPrefetchPage?.(page.id)}
                   onClick={() => onNavigate(page.id)}
-                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
+                  className={`inline-flex items-center gap-1.5 px-3.5 py-2.5 sm:py-1.5 min-h-[44px] sm:min-h-0 rounded-xl text-xs font-semibold border transition-all cursor-pointer ${
                     isCurrent
                       ? 'bg-teal-500/15 text-teal-700 dark:text-teal-300 border-teal-500/40 font-bold'
                       : 'bg-slate-50 dark:bg-slate-950/60 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-800 hover:border-teal-500/50 hover:text-teal-600 dark:hover:text-teal-400'
@@ -288,9 +300,14 @@ export const PageFooterNavigator: React.FC<PageFooterNavigatorProps> = ({
 interface SectionDirectoryProps {
   lang: Language;
   onNavigate: (page: PageId) => void;
+  onPrefetchPage?: (page: PageId) => void;
 }
 
-export const SectionDirectory: React.FC<SectionDirectoryProps> = ({ lang, onNavigate }) => {
+export const SectionDirectory: React.FC<SectionDirectoryProps> = ({
+  lang,
+  onNavigate,
+  onPrefetchPage
+}) => {
   const detailPages = PORTFOLIO_PAGES.filter((p) => p.id !== 'home');
 
   return (
@@ -332,10 +349,16 @@ export const SectionDirectory: React.FC<SectionDirectoryProps> = ({ lang, onNavi
             key={page.id}
             type="button"
             variants={staggerItemVariants}
-            whileHover={{ y: -3, transition: { duration: 0.18 } }}
+            whileHover={{ y: -4, transition: { duration: 0.18 } }}
+            onMouseEnter={() => onPrefetchPage?.(page.id)}
+            onFocus={() => onPrefetchPage?.(page.id)}
             onClick={() => onNavigate(page.id)}
-            className="group p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-teal-500/60 shadow-sm hover:shadow-xl hover:shadow-teal-500/5 text-left transition-all cursor-pointer flex flex-col justify-between gap-4"
+            className="group relative overflow-hidden p-5 rounded-2xl bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800/80 hover:border-teal-500/60 shadow-sm hover:shadow-xl hover:shadow-teal-500/8 text-left transition-all cursor-pointer flex flex-col justify-between gap-4"
           >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-teal-400/60 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            />
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
                 <motion.div
