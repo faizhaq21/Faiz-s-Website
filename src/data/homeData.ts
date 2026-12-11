@@ -34,6 +34,11 @@ export const PERSONAL_INFO = {
   email: "fnimatulhaq@gmail.com",
   linkedin: "https://www.linkedin.com/in/faiz-ni-matul-haq-1a0451188/",
   credly: "https://www.credly.com/users/faiz-ni-matul-haq",
+  googleScholar: "https://scholar.google.co.id/citations?hl=id&user=PKtAaRgAAAAJ&view_op=list_works",
+  researchGate: "https://www.researchgate.net/profile/Faiz-Nimatul-Haq-2?ev=hdr_xprf",
+  orcidUrl: "https://orcid.org/my-orcid?orcid=0009-0001-7989-6051",
+  orcidId: "0009-0001-7989-6051",
+  scopusId: "60600458100",
   cvPath: "/assets/aistudio/CV_-_Faiz_Ni_matul_Haq._f3cc484f.pdf",
   heroPortrait: "/assets/aistudio/ed4d6bf0-a3c7-4e3e-a30b-8f876799884c_ff0fae0a.png",
   brandLogo: "/assets/aistudio/download_0f65db0a.jpg"

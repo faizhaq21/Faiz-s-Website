@@ -10,7 +10,11 @@ import {
   ShieldCheck,
   AlertCircle,
   X,
-  Linkedin
+  Linkedin,
+  GraduationCap,
+  BookOpen,
+  Fingerprint,
+  Hash
 } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Language } from '../types/portfolio';
@@ -53,6 +57,7 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
   const [toast, setToast] = useState<ToastState | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [copiedEmail, setCopiedEmail] = useState(false);
+  const [copiedScopus, setCopiedScopus] = useState(false);
 
   // Auto-dismiss success feedback toast after 6 seconds
   useEffect(() => {
@@ -86,6 +91,12 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
     navigator.clipboard.writeText(PERSONAL_INFO.email);
     setCopiedEmail(true);
     setTimeout(() => setCopiedEmail(false), 2500);
+  };
+
+  const handleCopyScopus = () => {
+    navigator.clipboard.writeText(PERSONAL_INFO.scopusId);
+    setCopiedScopus(true);
+    setTimeout(() => setCopiedScopus(false), 2500);
   };
 
   const buildMailtoHref = (payload: {
@@ -370,6 +381,104 @@ export const Contact: React.FC<ContactProps> = ({ lang }) => {
                   </span>
                   <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white" />
                 </a>
+              </div>
+
+              {/* Research & Academic Profiles */}
+              <div className="pt-4 border-t border-slate-200 dark:border-slate-800 space-y-2.5">
+                <div className="text-[11px] font-mono font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                  {pickLang(
+                    lang,
+                    'Academic & Research Profiles',
+                    'Profil Akademik & Riset',
+                    'Akademik ve Araştırma Profilleri'
+                  )}
+                </div>
+
+                <a
+                  href={PERSONAL_INFO.googleScholar}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 hover:border-blue-500/60 text-slate-700 dark:text-slate-200 hover:text-blue-600 dark:hover:text-white transition-all text-xs font-semibold group"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <GraduationCap className="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                    <span className="truncate">
+                      {pickLang(
+                        lang,
+                        'Google Scholar · Citations & Works',
+                        'Google Scholar · Sitasi & Karya',
+                        'Google Scholar · Atıflar ve Yayınlar'
+                      )}
+                    </span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white shrink-0" />
+                </a>
+
+                <a
+                  href={PERSONAL_INFO.researchGate}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 hover:border-teal-500/60 text-slate-700 dark:text-slate-200 hover:text-teal-600 dark:hover:text-white transition-all text-xs font-semibold group"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <BookOpen className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0" />
+                    <span className="truncate">
+                      {pickLang(
+                        lang,
+                        'ResearchGate Profile',
+                        'Profil ResearchGate',
+                        'ResearchGate Profili'
+                      )}
+                    </span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white shrink-0" />
+                </a>
+
+                <a
+                  href={PERSONAL_INFO.orcidUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="flex items-center justify-between gap-2 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 hover:border-emerald-500/60 text-slate-700 dark:text-slate-200 hover:text-emerald-700 dark:hover:text-white transition-all text-xs font-semibold group"
+                >
+                  <span className="flex items-center gap-2.5 min-w-0">
+                    <Fingerprint className="w-4 h-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <span className="truncate">
+                      <span>ORCID </span>
+                      <span className="font-mono font-normal text-slate-500 dark:text-slate-400 tabular-nums">
+                        ({PERSONAL_INFO.orcidId})
+                      </span>
+                    </span>
+                  </span>
+                  <ExternalLink className="w-3.5 h-3.5 text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white shrink-0" />
+                </a>
+
+                {/* Scopus Author ID row with one-click copy */}
+                <div className="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 text-xs">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <Hash className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0" />
+                    <div className="min-w-0">
+                      <span className="font-semibold text-slate-700 dark:text-slate-200">
+                        Scopus ID:{' '}
+                      </span>
+                      <span className="font-mono font-bold text-slate-900 dark:text-white tabular-nums">
+                        {PERSONAL_INFO.scopusId}
+                      </span>
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={handleCopyScopus}
+                    className="p-1.5 rounded-lg border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-400 hover:text-slate-950 dark:hover:text-white transition-colors cursor-pointer shrink-0"
+                    title={pickLang(lang, 'Copy Scopus ID', 'Salin ID Scopus', 'Scopus Kimliğini Kopyala')}
+                    aria-label={pickLang(lang, 'Copy Scopus ID', 'Salin ID Scopus', 'Scopus Kimliğini Kopyala')}
+                  >
+                    {copiedScopus ? (
+                      <Check className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" />
+                    ) : (
+                      <Copy className="w-3.5 h-3.5" />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
 
